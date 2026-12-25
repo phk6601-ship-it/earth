@@ -251,6 +251,7 @@ small{color:var(--soft);font-size:14px;flex-basis:100%}
   <div id="talk"><p id="say" aria-live="polite"><span></span></p><button id="nextBtn" hidden></button></div>
   <div id="ask2" hidden></div>
   <div id="ask" hidden><button data-q="me">인형이 혼자 걸어갔어요</button><button data-q="globe">지구본이 돌아갔어요</button><button data-q="next" class="main">이제 지구를 돌려 볼까요?</button></div>
+  <div class="row lab" data-for="14" id="rowNorth"><button data-nl="180" aria-pressed="false">북쪽 보고 서기</button><button data-nl="0" aria-pressed="false">남쪽 보고 서기</button></div>
   <div class="row" data-for="0" id="turn">
     <button data-f="북">북쪽 보기<em></em></button><button data-f="동">동쪽 보기<em></em></button><button data-f="서">서쪽 보기<em></em></button><button data-f="남">남쪽 보기<em></em></button>
   </div>
@@ -314,6 +315,8 @@ klass:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAI
 board:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
 wood:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
 korea:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+kmap:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+turf:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
 em_rooster:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
 em_robot:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
 em_dog:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
@@ -561,7 +564,7 @@ const FACE={남:0,동:90,북:180,서:270},NAMES=['남','동','북','서'],faceNo
 const hours=k=>{let n=0;for(let t=6.55;t<18.5;t+=.1){const d=seen((t-NOON)*15*D,36);if(front(d,FACE[k])>-1e-6)n++}return Math.round(n/10)};
 let tried={};
 let box={w:0,h:0,head:0};const measure=()=>{const e=$('#stage'),H=$('#app header');box={w:e.clientWidth,h:e.clientHeight,head:getComputedStyle(H).position=='absolute'?H.offsetHeight:6}};
-function layout(){const{w,h}=box;if(st.step==13)return LAB[13].lay();if([1,5,6,7,10,11].includes(st.step)||(st.step==8&&(!cm.p||cm.p>3)))return{A:[0,0,w,h],w,h};
+function layout(){const{w,h}=box;if(st.step==13)return LAB[13].lay();if([1,5,6,7,10,11,14].includes(st.step)||(st.step==8&&(!cm.p||cm.p>3)))return{A:[0,0,w,h],w,h};
   if(st.step==9&&st.os>.5&&st.sp<1){if(st.sp<.002)return{A:[0,0,w,h],w,h};const q=w/h>1.02?w-Math.round(w/2):h-Math.round(h/2),e=Math.round(q*st.sp);return w/h>1.02?{A:[0,0,w-e,h],B:[w-e,0,q,h],w,h}:{A:[0,0,w,h-e],B:[0,h-e,w,q],w,h}}
   return w/h>1.02?{A:[0,0,Math.round(w/2),h],B:[Math.round(w/2),0,w-Math.round(w/2),h],w,h}:{A:[0,0,w,Math.round(h/2)],B:[0,Math.round(h/2),w,h-Math.round(h/2)],w,h}}
 const port=(L,[x,y,w,h])=>{renderer.setViewport(x,L.h-y-h,w,h);renderer.setScissor(x,L.h-y-h,w,h);renderer.setScissorTest(true)};
@@ -576,7 +579,7 @@ function lens(cam,F,D0,az,hc){const p=F.unit,n=.1*Math.min(1,D0),k=n/(p*D0);cam.
 function light(d){const g=ground,l=ease(d.y,-.12,.3),en=mix(.3,.62,l);g.li.position.copy(d.y>.06?d:V(d.x,.06,d.z)).multiplyScalar(18);g.li.intensity=1.45*ease(d.y,-.01,.24);g.li.castShadow=d.y>.04;g.li.color.copy(C('#ff9c55')).lerp(C('#fff5e4'),ease(d.y,.03,.4));
   g.amb.intensity=mix(.34,.5,l);g.amb.color.copy(C('#6f8fe0')).lerp(C('#dcecff'),l);g.st.userData.env(en*.85+.04,1);g.floor.material.opacity=.5*ease(d.y,.03,.2);g.soft.material.opacity=mix(.55,.8,l)}
 let shadeKey='';
-function field(L,R,d,o){const F=frame(R,o),g=ground,m=pano,u=m.u;paint(u,d.y);const s=o.sun||F.at(d);u.view.value=F.view;u.span.value=F.span;u.size.value.set(F.w,F.h);u.yh.value=F.yh;u.ph.value=PH*F.scale;u.ek.value=F.ek;u.op.value=o.op==null?1:o.op;u.blur.value=o.blur||0;
+function field(L,R,d,o){const F=o.F||frame(R,o),g=ground,m=pano,u=m.u;paint(u,d.y);const s=o.sun||F.at(d);u.view.value=F.view;u.span.value=F.span;u.size.value.set(F.w,F.h);u.yh.value=F.yh;u.ph.value=PH*F.scale;u.ek.value=F.ek;u.op.value=o.op==null?1:o.op;u.blur.value=o.blur||0;
   u.sun.value.set(Math.abs(s.al||0)>F.span/2+12?-9999:s.x,s.y,clamp(F.h*.04,9,28));u.rot.value.setFromMatrix4(new T.Matrix4().makeRotationAxis(V(0,Math.sin(36*D),Math.cos(36*D)),o.H||0));
   if(o.over){renderer.autoClear=false;port(L,R);renderer.render(m.sc,m.cam)}else view(L,R,'#0b1020',m.sc,m.cam);
   if(o.hero!==false){renderer.autoClear=false;renderer.clearDepth();light(d);const yaw=(o.yaw||0)*D;g.st.rotation.y=yaw;g.st.disc.rotation.y=-yaw;g.fan.visible=g.back.visible=!!o.fan;g.fan.rotation.set(-Math.PI/2,0,yaw);g.back.rotation.copy(g.fan.rotation);
@@ -595,7 +598,7 @@ function track(F,o){const xy=p=>[F.X+p.x,F.Y+F.h-p.y],rv=o.rev?-1:1,z=clamp(F.w*
   const d=o.d,hd=[F.X+F.w/2,F.Y+F.h-F.disc-F.unit*1.95];if(d.y>.02&&o.eye){const s=xy(F.at(d)),n=Math.hypot(s[0]-hd[0],s[1]-hd[1]),k=(n-F.h*.034-10)/n,e=[hd[0]+(s[0]-hd[0])*k,hd[1]+(s[1]-hd[1])*k];h+=line([hd,e],'#ffe07a',3,'stroke-dasharray="2 9"')+tip(hd,e,'#ffe07a',13)}
   return h}
 const pill=(x,y,k,z)=>`<g transform="translate(${P(x)} ${P(y)})"><circle r="${z}" fill="#fff"/><circle r="${z*.91}" fill="${COL[k]}"/><text y="${z*.38}" text-anchor="middle" font-size="${z*1.1}" font-weight="800" fill="#fff">${k}</text></g>`;
-const ring=(F,s=1)=>{const z=clamp(F.w*.035,13,22),y=F.Y+F.h-F.yh+z*.2;return pill(F.X+z+8,y,'동',z)+pill(F.X+F.w-z-8,y,'서',z)+pill(F.X+F.w/2,F.Y+F.h-F.disc-F.unit*2.42-z*.9,'남',z*.85)};
+const ring=(F,s=1)=>{const z=clamp(F.w*.035,13,22),y=F.Y+F.h-F.yh+z*.2;return pill(F.X+z+8,y,'동',z)+pill(F.X+F.w-z-8,y,'서',z)+pill(F.X+F.w/2,F.Y+F.h-F.disc-F.unit*2.42-z*.9,'남',z*.85)+(st.step==0?pill(F.X+F.w/2,F.Y+F.h-Math.max(z*.95,F.disc-F.unit*.62),'북',z*.85):'')};
 let size='',svg='';const setSvg=h=>{if(h!==svg)$('#over').innerHTML=svg=h};
 function draw(){if(!ready)return;
   const L=layout();if(!L.w||!L.h)return;if(size!==L.w+'x'+L.h){size=L.w+'x'+L.h;renderer.setSize(L.w,L.h,false);$('#over').setAttribute('viewBox',`0 0 ${L.w} ${L.h}`)}
@@ -650,7 +653,7 @@ const E='<b class="e">동쪽</b>',Wt='<b class="w">서쪽</b>',So='<b class="s">
 function clockText(t){t=((t%24)+24)%24;let m=Math.round(t*60/5)*5,h=Math.floor(m/60)%24;m%=60;return(h<12?'오전 ':'오후 ')+(h<13?h:h-12)+':'+String(m).padStart(2,'0')}
 let note='',good=null;
 function lookText(){const d=seen(hour(),36),k=faceNow(),v=front(d,FACE[k]),nm={동:E,서:Wt,남:So,북:Nt}[k];
-  if(!Object.keys(tried).length&&!anim&&st.t==12.5&&k=='북')return`한낮인데 내 눈에는 해가 안 보여요! 해는 어디에 있을까요? <b>해를 하루 종일 보려면</b> 어느 쪽을 보고 서야 할지 골라 보세요.`;
+  if(!Object.keys(tried).length&&!anim&&st.t==12.5&&k=='북')return`${Nt}을 보고 서니 한낮인데 해가 안 보여요! <b>해를 하루 종일 보려면</b> 어느 쪽을 보고 서야 할지 골라 보세요.`;
   if(d.y<0)return'해가 땅 아래로 내려가 보이지 않아요.';
   if(v>-1e-6){const l=-d.x*Math.cos(FACE[k]*D)+d.z*Math.sin(FACE[k]*D);return`${nm}을 보고 있어요. 해가 <b>${l>.5?'왼손':l<-.5?'오른손':'얼굴 앞'} 쪽</b> 하늘에 보여요.`}
   return`${nm}을 보고 있어요. 해가 <b>등 뒤</b>에 있어서 내 눈에는 안 보여요. 그림자가 내 앞쪽에 생겼어요.`}
@@ -1065,6 +1068,47 @@ LAB[11]={enter(){ox={};oxA='';this.r()},r(){$('#ox ul').innerHTML=OXQ.map(([t,a,
   draw(){setSvg('')},done:()=>OXQ.every(([,a],i)=>ox[i]===a),say(){return this.done()?oxA=='독'?'맞아요, 여름철 밤하늘에서 찾았던 <b>독수리자리</b>예요! 이 단원을 정말 잘 배웠어요.':oxA?'사자자리는 물음표를 뒤집은 모양의 머리가 있었어요. 다시 골라 볼까요?':'별자리가 나타났어요! 어떤 별자리와 비슷한가요?':Object.keys(ox).length?'옳은 설명의 번호가 <b>노랗게</b> 칠해져요. 무엇이 나타날까요?':'문장을 읽고 맞으면 ○, 틀리면 ×를 눌러 주세요. 옳은 설명을 모두 찾으면 <b>별자리</b>가 나타나요!'},
   pose(){return this.done()?'joy':'read'},pick(){return this.done()&&oxA!='독'&&[['사자자리',()=>{oxA='사';touch()}],['독수리자리',()=>{oxA='독';touch()}]]},next(){return this.done()&&oxA=='독'&&['마무리 문제 풀기',()=>memo(5)]},ui(){}};
 
+/* ========== 지도의 북쪽과 땅의 북쪽: 위에서 본 지도 → 내 등 뒤 → 뒤로 돌기 → 다시 위에서 ==========
+   st.np 단계, nk 카메라 높이(1 바로 위, 0 땅), nv 카메라가 보는 쪽, ny 내가 보는 쪽(180 북, 0 남), nd 지도(0)에서 나침반 판(1)으로 */
+let nor;
+function buildNorth(){const o={},g=ground.sc,lay=(q,w,h,m,y,z)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),m);p.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(-1,0,0),V(0,0,1),V(0,1,0)));p.position.set(0,y,z);p.renderOrder=q;p.visible=false;g.add(p);return p};
+  TEX.kmap.encoding=TEX.turf.encoding=T.sRGBEncoding;TEX.turf.wrapS=TEX.turf.wrapT=T.RepeatWrapping;TEX.turf.repeat.set(26,26);
+  o.turf=lay(-6,130,130,flat('#fff6c8',{map:TEX.turf,transparent:true,depthWrite:false}),-.02,0);
+  o.shade=lay(-5,9.5,10.5,flat('#0a1406',{transparent:true,depthWrite:false,opacity:.4,map:canvas(128,128,c=>{c.filter='blur(5px)';c.fillStyle='#fff';c.fillRect(11,11,106,106)})}),-.015,1.45);
+  o.map=lay(-4,10*1077/1192,10,flat('#fff',{map:TEX.kmap,transparent:true,depthWrite:false}),-.01,1.51);return o}
+LAB[14]={enter(){Object.assign(st,{np:0,nk:1,nv:180,ny:180,nd:0,nw:0})},
+  draw(L){const o=nor,g=ground,k=st.nk,d=seen(0,36),F=frame(L.A,{full:true}),R=L.A,{w,h}=F,f=F.unit*5.3,hc=(F.yh-F.disc)/F.unit,e=74*k*D,a=st.nv*D,q=ease(k,0,1);
+    const top=box.head+8,free=h-top-10,dT=Math.max(f*9.9/free,f*9.04/(w*.9)),D0=6.5,D1=D0*Math.pow(dT/D0,k),c=mix(F.yh,(h-top)/2+2,q),cam=g.cam,t=V(0,mix(hc,0,ease(k,0,.6)),1.51*q);
+    const real=F.at(d);F.yh=c+f*Math.tan(Math.min(e,60*D));F.view=st.nv;const s=F.at(d);s.x=real.x+(s.x-real.x)*1;F.view=st.nv+90*(st.nv/180);    // 북쪽과 남쪽 풍경이 다르게 보이도록
+    const on=1-st.nd;o.turf.visible=k>.3;o.turf.material.opacity=ease(k,.3,.46);o.map.visible=on>.01;o.map.material.opacity=on;o.shade.visible=on>.01;o.shade.material.opacity=.4*on;
+    const b=mix(.004,-.127,st.nd),fy=g.floor.position.y,sy=g.soft.position.y;g.floor.position.y=b;g.soft.position.y=b+.002;g.soft.scale.setScalar(mix(.26,1,st.nd));g.st.disc.visible=st.nd>.02;g.st.disc.scale.setScalar(Math.max(.02,st.nd));shadeKey='';
+    renderer.toneMappingExposure=1.12;
+    field(L,R,d,{F,sun:s,yaw:st.ny,signs:false,cam:()=>{const n=.1,m=n/f;cam.up.set(0,1,0);cam.position.set(Math.sin(a)*Math.cos(e)*D1,t.y+Math.sin(e)*D1,Math.cos(a)*Math.cos(e)*D1+t.z);cam.rotation.set(-e,a,0,'YXZ');cam.updateMatrixWorld();cam.projectionMatrix.makePerspective(-w/2*m,w/2*m,(h-c)*m,-c*m,n,120);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}});
+    o.turf.visible=o.map.visible=o.shade.visible=false;g.floor.position.y=fy;g.soft.position.y=sy;g.soft.scale.setScalar(1);g.st.disc.visible=true;g.st.disc.scale.setScalar(1);shadeKey='';
+    // 방향 이름: 앞은 언제나 화면 위쪽, 등 뒤는 화면 아래쪽. 내가 돌면 이름표가 자리를 바꾼다
+    const at=(x,z,y=0)=>{const p=V(x,y,z).project(cam);return[(p.x+1)/2*w,(1-p.y)/2*h]},z=clamp(Math.min(w*.034,h*.05),15,28),hw=f*4.52/dT,cT=h-(h-top)/2-2,hh=f*4.8/dT,foot=c-f*hc/D0,u1=f/D0,mid=mix(h-foot-u1*1.05,cT,q),up=mix(Math.max(top+z*1.1,h-foot-u1*2.42-z*1.5),Math.max(top+z*1.35,cT-hh*.95),q),dn=mix(h-z*(st.nd>.5?1.5:1.5),Math.min(h-10-z*1.35,cT+hh*.93),q),rx=mix(w/2-z*2.4,Math.min(w/2-z*1.5,hw-z*1.2),q);
+    const still=Math.abs(((st.ny-st.nv)%360))<.5&&!(anim&&st.np==1.5),sky=k>.55,W=sky?['위쪽','오른쪽','아래쪽','왼쪽']:['앞','오른손 쪽','등 뒤','왼손 쪽'];let s2='';
+    if(k>.5){const v=V(-Math.sin(st.ny*D),0,-Math.cos(st.ny*D)),p=at(v.x*1.1,v.z*1.1),r=at(v.x*2.7,v.z*2.7);s2+=line([p,r],'#7a4b00',z*.42+3)+line([p,r],'#ffd84f',z*.42)+tip(p,[r[0]+(r[0]-p[0])*.3,r[1]+(r[1]-p[1])*.3],'#ffd84f',z*1.15)}
+    ['북','동','남','서'].forEach((n,i)=>{const rel=((i*90+st.nv-180)%360+360)%360,x=w/2+Math.sin(rel*D)*rx,cs=Math.cos(rel*D),y=cs>0?mix(mid,up,cs):mix(mid,dn,-cs);s2+=pill(x,y,n,z);
+      const j=Math.round(rel/90)%4;if(still&&Math.abs(rel-j*90)<1){const tw=W[j],side=j==1||j==3,zz=z*.82;bw=zz*(tw.length*.9+1.1),bx=side?clamp(x,bw/2+5,w-bw/2-5):x+z*1.25+bw/2,by=side?y+z*1.95:y;s2+=`<rect x="${P(bx-bw/2)}" y="${P(by-zz*.85)}" width="${P(bw)}" height="${P(zz*1.7)}" rx="${P(zz*.85)}" fill="#14201c" fill-opacity=".84"/><text x="${P(bx)}" y="${P(by+zz*.35)}" text-anchor="middle" font-size="${P(zz)}" font-weight="800" fill="#fff">${tw}</text>`}});
+    setSvg(s2)},
+  down(){st.np=1;touch();tween({nk:.16},3.4,touch)},
+  turn(){st.np=1.5;touch();tween({ny:0},1.8,()=>setTimeout(()=>st.step==14&&st.np==1.5&&tween({nv:0},3.2,()=>{st.np=2;touch()}),500))},
+  rise(ok){st.nw=ok?1:2;st.np=3;touch();tween({nk:1},3.2,touch)},
+  land(){st.np=4;touch();tween({nk:0,nd:1},3.6,touch)},
+  look(v){if(anim||st.ny==v)return;tween({ny:v},1.4,()=>tween({nv:v},2.4,touch))},
+  say(){const p=st.np;
+    if(!p)return`지도에서는 <b>위쪽</b>이 ${Nt}이에요. 그 지도를 땅에 펼치고, 나는 ${Nt}을 보고 섰어요.`;
+    if(p==1)return st.nk>.17?'지도 속으로 내려가요. 지도의 <b>위쪽</b>이 어디로 가는지 잘 보세요.':`지도의 <b>위쪽</b>이 이제 <b>내 앞쪽</b>이 됐어요. 땅에 서면 ${Nt}은 위가 아니라 <b>앞</b>이에요.`;
+    if(p==1.5)return'나만 뒤로 돌아요. <b>지도는 가만히</b> 있는지 잘 보세요!';
+    if(p==2)return`이제 ${So}이 내 앞이에요. 그런데 ${Nt}이 <b>화면 아래쪽</b>으로 내려왔네요! 무엇이 움직인 걸까요?`;
+    if(p==3)return`${st.nw==1?'<b>맞았어요!</b>':'<b>다시 볼까요?</b>'} 지도는 처음 자리 그대로예요. <b>내가 돌아서</b> 반대쪽에서 보니까 거꾸로 보이는 거예요.`;
+    return st.ny<90?`${So}을 보고 서면 ${Nt}은 <b>내 등 뒤</b>, 그래서 화면 아래쪽에 있어요. 왼손은 ${E}, 오른손은 ${Wt}이에요.`:`${Nt}을 보고 서면 ${So}이 <b>내 등 뒤</b>예요. 왼손과 오른손 쪽도 서로 바뀌었어요.`},
+  pose:()=>st.np==3?st.nw==1?'joy':'teach':st.np==2?'read':st.np==4?'point':'guide',
+  pick:()=>!anim&&st.np==2&&[['북쪽이 움직였어요',()=>LAB[14].rise(0)],['내가 돌아섰어요',()=>LAB[14].rise(1)]],
+  next:()=>[['지도 속으로 들어가기',()=>LAB[14].down()],['뒤로 돌아보기',()=>LAB[14].turn()],0,['다시 땅으로 내려가기',()=>LAB[14].land()],['해는 어느 쪽에서 볼 수 있을까요?',()=>setStep(0)]][st.np],
+  ui(){$('#rowNorth').hidden=st.np!=4;$$('[data-nl]').forEach(b=>press(b,+b.dataset.nl==st.ny))}};
+
 /* ==================== 단원 마무리 게임: 지구 운전사 ====================
    지구를 자전(시각)·공전(날짜)시키면 마을 하늘이 실제 별 자료로 바뀐다. 부탁은 모두 그 하늘을 보고 판정한다
    마을 그림: Fluent Emoji, Copyright (c) Microsoft Corporation, MIT License, https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE */
@@ -1233,7 +1277,7 @@ cv.addEventListener('pointerdown',e=>{if(st.step==5){if(st.gp&&st.gz<1)return;st
 let pull=null;cv.addEventListener('pointermove',e=>{if(pull){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;LAB[st.step].drag&&LAB[st.step].drag(x-pull[0],y-pull[1],x,y);pull=[x,y];return touch()}if(roll){roll[5]=Math.max(roll[5],Math.hypot(e.clientX-roll[0],e.clientY-roll[1]));if(!st.gp){if(roll[5]<6)return;st.gy=roll[3]+(e.clientX-roll[0])*.28;st.gx=clamp(roll[4]+(e.clientY-roll[1])*.22,-35,40);touch();return}st.g=clamp(roll[2]-((e.clientX-roll[0])+(e.clientY-roll[1])*.4)/Math.min(420,box.h*.6));touch();return}if(!drag)return;st.az=clamp(drag[2]-(e.clientX-drag[0])*.35,-80,80);st.el=clamp(drag[3]+(e.clientY-drag[1])*.3,-5,85);touch()});
 for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{if(roll&&k=='pointerup'&&!st.gp&&roll[5]<6){const b=cv.getBoundingClientRect();drop(e.clientX-b.left,e.clientY-b.top)}drag=roll=pull=null});
 /* 새 실험실 단추 */
-$('#sunNext').onclick=()=>{if(anim||sn.i>3)return;const t=SH[++sn.i];go('t',t,2.4,touch)};$('#sunAgain').onclick=()=>setStep(6);
+$$('[data-nl]').forEach(b=>b.onclick=()=>LAB[14].look(+b.dataset.nl));$('#sunNext').onclick=()=>{if(anim||sn.i>3)return;const t=SH[++sn.i];go('t',t,2.4,touch)};$('#sunAgain').onclick=()=>setStep(6);
 $('#obReplay').onclick=()=>LAB[7].replay();$('#obNext').onclick=()=>LAB[7].hour();$('#obAgain').onclick=()=>{if(anim)return;if(ob.cur&&ob.cur.pts.length<3)ob.sets=ob.sets.filter(s=>s!==ob.cur);obStart(true);touch()};$('#obReset').onclick=()=>setStep(7);
 $('#obDate').onchange=e=>{const v=e.target.value.split('-').map(Number);if(v.length==3&&v[0]>1900){obDate=v;setStep(7)}};
 $('#ryPlay').onclick=()=>{if(st.ry>=360)st.ry=0;st.play=!st.play;touch()};$('#ryT').oninput=e=>{st.play=false;st.ry=+e.target.value;touch()};
@@ -1297,7 +1341,7 @@ $('#memo').addEventListener('click',e=>{const b=e.target.closest('button');if(e.
 addEventListener('keydown',e=>{if(e.key=='Escape')$('#memo').hidden=true});
 
 /* ==================== 표지·목차·차시 이동 ==================== */
-const LS6=[{t:'하루 동안 태양과 별의 위치는 어떻게 달라질까?',h:'태양과 별의 위치',e:'태양과 별',p:'과학 88~91쪽',d:'태양 붙임딱지 붙이기, 별의 위치 직접 표시하기',s:[[0,'어디를 볼까?'],[6,'태양 관찰'],[7,'별 관찰']]},
+const LS6=[{t:'하루 동안 태양과 별의 위치는 어떻게 달라질까?',h:'태양과 별의 위치',e:'태양과 별',p:'과학 88~91쪽',d:'태양 붙임딱지 붙이기, 별의 위치 직접 표시하기',s:[[14,'지도와 방향'],[0,'어디를 볼까?'],[6,'태양 관찰'],[7,'별 관찰']]},
  {t:'지구의 자전을 알아볼까?',h:'지구의 자전',e:'자전',p:'과학 92~93쪽',d:'땅에서 우주로, 지구본에 나 붙이기, 역할놀이',s:[[1,'<i>땅에서 </i>우주로'],[5,'지구본<i> 실험</i>'],[2,'지구 돌리기'],[12,'역할놀이'],[3,'왜 남쪽<i> 하늘</i>?'],[4,'거꾸로<i> 돌면</i>?']]},
  {t:'낮과 밤이 생기는 까닭은 무엇일까?',h:'낮과 밤',e:'낮과 밤',p:'과학 94~95쪽',d:'지구본에 카메라를 붙이고 화면으로 확인하기',s:[[8,'카메라 실험']]},
  {t:'지구의 공전을 알아볼까?',h:'지구의 공전',e:'공전',p:'과학 96~97쪽',d:'교실을 한 바퀴 돌다가 우주로 바꾸기',s:[[9,'공전 실험']]},
@@ -1316,7 +1360,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-l6]');if(b
 /* 이전 화면: 화면이 멈춰 있을 때마다 모습을 적어 두었다가, 잘못 눌렀을 때 바로 앞 모습으로 되돌린다 */
 let past=[],nowS=null;const bookNow=()=>$('#book').hidden?'':$('#cv').hidden?'toc':'cv';
 const copy=()=>({page:bookNow(),lesson,st:{...st},note,good,tried:{...tried},q,obDate:[...obDate],ob:{...ob,sets:ob.sets.map(x=>({...x,pts:[...x.pts]})),ci:ob.sets.indexOf(ob.cur)},cm:{...cm,shot:{...cm.shot}},ss:{...ss,found:{...ss.found}},sn:{...sn,p:[...sn.p]},ov:{...ov,seen:{...ov.seen}},ox:{...ox},oxA});
-const mark=()=>{if(!$('#book').hidden)return bookNow();const n=st.step,r=v=>Math.round(v*50);return[lesson,n,n==0?st.f+Object.keys(tried).join():n==1?[r(st.u),st.v>.5]:n==2?[st.quiz,st.open,st.top]:n==3?st.lat:n==4?st.rev:n==5?[st.gp,st.gq,r(st.g)]:n==6?[sn.i,sn.p.length]:n==7?[obDate,ob.sets.map(x=>x.n+x.pts.length),ob.h,!!ob.cur]:n==8?[cm.p,cm.q,cm.dn,cm.f,cm.real,Object.keys(cm.shot)]:n==9?[st.os,spotNow(),ov.ask,ov.two,ov.qz,ov.top,ov.tm]:n==10?[ss.i,ss.nq||0,Object.keys(ss.found),ss.ask,ss.free]:n==11?[JSON.stringify(ox),oxA]:''].join('|')};
+const mark=()=>{if(!$('#book').hidden)return bookNow();const n=st.step,r=v=>Math.round(v*50);return[lesson,n,n==0?st.f+Object.keys(tried).join():n==14?[st.np,st.ny]:n==1?[r(st.u),st.v>.5]:n==2?[st.quiz,st.open,st.top]:n==3?st.lat:n==4?st.rev:n==5?[st.gp,st.gq,r(st.g)]:n==6?[sn.i,sn.p.length]:n==7?[obDate,ob.sets.map(x=>x.n+x.pts.length),ob.h,!!ob.cur]:n==8?[cm.p,cm.q,cm.dn,cm.f,cm.real,Object.keys(cm.shot)]:n==9?[st.os,spotNow(),ov.ask,ov.two,ov.qz,ov.top,ov.tm]:n==10?[ss.i,ss.nq||0,Object.keys(ss.found),ss.ask,ss.free]:n==11?[JSON.stringify(ox),oxA]:''].join('|')};
 let busy=false;function remember(){if(busy||anim||st.play||want!=null||held||hold||pull||roll||ss.moving)return;const k=mark();if(nowS&&nowS.k!=k){past.push(nowS);if(past.length>60)past.shift()}nowS={k,s:copy()};backs()}
 const backs=()=>$$('.back').forEach(b=>b.disabled=!past.length);
 function goBack(){const p=nowS&&(anim||st.play||want!=null)&&$('#book').hidden?nowS:past.pop();if(!p)return;busy=true;stop();clearTimeout(back);hold=null;$('#memo').hidden=true;const c=p.s;if(c.page)page(c.page);else{if(lesson!=c.lesson||!$('#book').hidden)openLesson(c.lesson,c.st.step);else if(st.step!=c.st.step)setStep(c.st.step)}
@@ -1329,12 +1373,12 @@ if(SHR.only>=0){document.documentElement.style.setProperty('--edge','0px');$('#e
 $('[data-go]').onclick=()=>page('toc');$('#home').onclick=()=>page('toc');$('#memoBtn').onclick=()=>memo(lesson);
 
 /* ---------- 시작 ---------- */
-function warm(){const keep={...st};for(const n of[6,7,12,8,9,10,13].filter(n=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==n))){st.step=n;LAB[n].enter();if(n==8){for(const p of[4,5]){cm.p=p;draw()}cm.p=3;st.cz=st.lp=1}draw();if(n==9){st.os=1;draw();st.sp=1;draw()}if(n==13)for(const q of[0,2,4]){gOpen(q);draw()}LAB[n].enter()}for(const q of[{step:1,u:0},{step:1,u:.22},{step:1,u:.6},{step:1,u:1,w:.5},{step:2,t:12.5},{step:2,t:21},{step:3},{step:5,gp:1,gz:1,g:.5},{step:0,t:12.5}].filter(q=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==q.step))){Object.assign(st,keep,q);draw()}Object.assign(st,keep);shadeKey='';placed=''}
+function warm(){const keep={...st};for(const n of[14,6,7,12,8,9,10,13].filter(n=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==n))){st.step=n;LAB[n].enter();if(n==8){for(const p of[4,5]){cm.p=p;draw()}cm.p=3;st.cz=st.lp=1}draw();if(n==14){st.nk=.16;draw();st.nk=0;st.nd=1;draw()}if(n==9){st.os=1;draw();st.sp=1;draw()}if(n==13)for(const q of[0,2,4]){gOpen(q);draw()}LAB[n].enter()}for(const q of[{step:1,u:0},{step:1,u:.22},{step:1,u:.6},{step:1,u:1,w:.5},{step:2,t:12.5},{step:2,t:21},{step:3},{step:5,gp:1,gz:1,g:.5},{step:0,t:12.5}].filter(q=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==q.step))){Object.assign(st,keep,q);draw()}Object.assign(st,keep);shadeKey='';placed=''}
 const load=(k,u)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.anisotropy=8;t.needsUpdate=true;ok([k,t])};i.onerror=no;i.src=u||IMG[k]});
 const fonts=Promise.race([Promise.all(['700','800'].map(w=>document.fonts.load(w+' 60px Pretendard','동서남북자전축적도우리나라머리위태양쪽오전후0123456789:'))),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
-Promise.all([Promise.all(['day','night','clouds','field','disc','face','school','room','stand','lampP','starP','desk','klass','board','wood','korea','view0','view1','view2'].map(k=>load(k))),fonts,Promise.all(Object.keys(FIGI).map(k=>load(k,FIGI[k])))]).then(([l,,fl])=>{
+Promise.all([Promise.all(['day','night','clouds','field','disc','face','school','room','stand','lampP','starP','desk','klass','board','wood','korea','kmap','turf','view0','view1','view2'].map(k=>load(k))),fonts,Promise.all(Object.keys(FIGI).map(k=>load(k,FIGI[k])))]).then(([l,,fl])=>{
   TEX=Object.fromEntries(l);const h=headMaps();TEX.head=h.col;TEX.headBump=h.bump;TEX.face.encoding=TEX.disc.encoding=T.sRGBEncoding;TEX.field.wrapS=T.RepeatWrapping;TEX.field.premultiplyAlpha=false;
-  $('#cam img').src=IMG.camP;ENV=studio();space=buildSpace();ground=buildGround();pano=meadow();globe=buildGlobe();buildSky();buildFigs(Object.fromEntries(fl));$('#views').innerHTML=[0,1,2,3].map(i=>`<img alt="" src="${IMG['view'+i]}">`).join('');play1=buildPlay();camLab=buildCam();dawn=buildDawn();orb=buildOrbit();ready=true;ui();measure();warm();$('#wait').remove();st.step=-1;if(lesson>=0)openLesson(lesson);else{setStep(0)}window.lab={LAB,openLesson,page,memo,lstAt,loc,eqv,NAMED,CV,skyFrame,middle,shape,kst,isDay,lampDir,get ob(){return ob},get G(){return G},gOpen,gHalt,gWin,gEnd,EX,gNextOrder,get cm(){return cm},get ss(){return ss},get sn(){return sn},get ov(){return ov},onScreen,where,st,draw,ui,setStep,renderer};if(!window.LAB_TEST)requestAnimationFrame(loop)
+  $('#cam img').src=IMG.camP;ENV=studio();space=buildSpace();ground=buildGround();pano=meadow();nor=buildNorth();globe=buildGlobe();buildSky();buildFigs(Object.fromEntries(fl));$('#views').innerHTML=[0,1,2,3].map(i=>`<img alt="" src="${IMG['view'+i]}">`).join('');play1=buildPlay();camLab=buildCam();dawn=buildDawn();orb=buildOrbit();ready=true;ui();measure();warm();$('#wait').remove();st.step=-1;if(lesson>=0)openLesson(lesson);else{setStep(0)}window.lab={LAB,openLesson,page,memo,lstAt,loc,eqv,NAMED,CV,skyFrame,middle,shape,kst,isDay,lampDir,get ob(){return ob},get G(){return G},gOpen,gHalt,gWin,gEnd,EX,gNextOrder,get cm(){return cm},get ss(){return ss},get sn(){return sn},get ov(){return ov},onScreen,where,st,draw,ui,setStep,renderer};if(!window.LAB_TEST)requestAnimationFrame(loop)
 }).catch(e=>{$('#wait').textContent='화면을 만들지 못했어요. 새로 고침해 주세요.';console.error(e)});
 }
 </script>
