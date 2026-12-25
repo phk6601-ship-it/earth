@@ -251,7 +251,7 @@ small{color:var(--soft);font-size:14px;flex-basis:100%}
   <div id="talk"><p id="say" aria-live="polite"><span></span></p><button id="nextBtn" hidden></button></div>
   <div id="ask2" hidden></div>
   <div id="ask" hidden><button data-q="me">인형이 혼자 걸어갔어요</button><button data-q="globe">지구본이 돌아갔어요</button><button data-q="next" class="main">이제 지구를 돌려 볼까요?</button></div>
-  <div class="row lab" data-for="14" id="rowNorth"><button data-nl="180" aria-pressed="false">북쪽 보고 서기</button><button data-nl="0" aria-pressed="false">남쪽 보고 서기</button></div>
+  <div class="row lab" data-for="14" id="rowNorth"><button id="northAgain">한 번 더 뒤로 돌기</button></div>
   <div class="row" data-for="0" id="turn">
     <button data-f="북">북쪽 보기<em></em></button><button data-f="동">동쪽 보기<em></em></button><button data-f="서">서쪽 보기<em></em></button><button data-f="남">남쪽 보기<em></em></button>
   </div>
@@ -605,7 +605,8 @@ function draw(){if(!ready)return;
   
   if(LAB[st.step])return LAB[st.step].draw(L);
   if(st.step==5)return drawGlobe(L);
-  if(st.step==0){const H=hour(),d=seen(H,36);const F=field(L,L.A,d,{yaw:st.f,fan:true,H}),G=field(L,L.B,d,{view:st.f,hero:false,H});place(L);
+  if(st.step==0){const H=hour(),fresh=!Object.keys(tried).length&&!anim&&st.t==12.5&&faceNow()=='북',d=fresh?V(0,.97,.05):seen(H,36),hid=fresh?{sun:{x:-9999,y:L.h*3,al:0}}:{};const F=field(L,L.A,d,{yaw:st.f,fan:true,H,...hid}),G=field(L,L.B,d,{view:st.f,hero:false,H,...hid});place(L);if(fresh)return setSvg(ring(F));   // 고르기 전에는 해가 어디 있는지 보여 주지 않는다
+    
     return setSvg(track(F,{until:Math.min(18.4,Math.max(6.7,st.t)),d,eye:true})+ring(F)+track(G,{until:Math.min(18.4,Math.max(6.7,st.t)),d}))}
   const o=space,H=st.step==1?(-10*D):hour(),lat=st.step==3?st.lat:36,lon=128*D,one=st.step==1,u=one?st.u:1,far=ease(u,0,1);
   o.spin.rotation.y=LS+H-lon;
@@ -1077,13 +1078,13 @@ function buildNorth(){const o={},g=ground.sc,lay=(q,w,h,m,y,z)=>{const p=new T.M
   o.shade=lay(-5,9.5,10.5,flat('#0a1406',{transparent:true,depthWrite:false,opacity:.4,map:canvas(128,128,c=>{c.filter='blur(5px)';c.fillStyle='#fff';c.fillRect(11,11,106,106)})}),-.015,1.45);
   o.map=lay(-4,10*1077/1192,10,flat('#fff',{map:TEX.kmap,transparent:true,depthWrite:false}),-.01,1.51);return o}
 LAB[14]={enter(){Object.assign(st,{np:0,nk:1,nv:180,ny:180,nd:0,nw:0,nf:0,nq:0})},
-  draw(L){const o=nor,g=ground,k=st.nk,d=seen(0,36),F=frame(L.A,{full:true}),R=L.A,{w,h}=F,f=F.unit*5.3,hc=(F.yh-F.disc)/F.unit,e=74*k*D,a=st.nv*D,q=ease(k,0,1);
+  draw(L){const o=nor,g=ground,k=st.nk,d=V(0,.97,.05),F=frame(L.A,{full:true}),R=L.A,{w,h}=F,f=F.unit*5.3,hc=(F.yh-F.disc)/F.unit,e=74*k*D,a=st.nv*D,q=ease(k,0,1);
     const top=box.head+8,free=h-top-10,dT=Math.max(f*9.9/free,f*9.04/(w*.9)),D0=6.5,D1=D0*Math.pow(dT/D0,k),c=mix(F.yh,(h-top)/2+2,q),cam=g.cam,t=V(0,mix(hc,0,ease(k,0,.6)),1.51*q);
-    const real=F.at(d);F.yh=c+f*Math.tan(Math.min(e,60*D));F.view=st.nv;const s=F.at(d);s.x=real.x+(s.x-real.x)*1;F.view=st.nv+90*(st.nv/180);    // 북쪽과 남쪽 풍경이 다르게 보이도록
+    F.yh=c+f*Math.tan(Math.min(e,60*D));F.view=st.nv+90*(st.nv/180);    // 북쪽과 남쪽 풍경이 다르게 보이도록
     const on=1-st.nd;o.turf.visible=k>.3;o.turf.material.opacity=ease(k,.3,.46);o.map.visible=on>.01;o.map.material.opacity=on;o.shade.visible=on>.01;o.shade.material.opacity=.4*on;
     const b=mix(.004,-.127,st.nd),fy=g.floor.position.y,sy=g.soft.position.y;g.floor.position.y=b;g.soft.position.y=b+.002;g.soft.scale.setScalar(mix(.26,1,st.nd));g.st.disc.visible=st.nd>.02;g.st.disc.scale.setScalar(Math.max(.02,st.nd));shadeKey='';
     renderer.toneMappingExposure=1.12;
-    field(L,R,d,{F,sun:s,yaw:st.ny,signs:false,cam:()=>{const n=.1,m=n/f;cam.up.set(0,1,0);cam.position.set(Math.sin(a)*Math.cos(e)*D1,t.y+Math.sin(e)*D1,Math.cos(a)*Math.cos(e)*D1+t.z);cam.rotation.set(-e,a,0,'YXZ');cam.updateMatrixWorld();cam.projectionMatrix.makePerspective(-w/2*m,w/2*m,(h-c)*m,-c*m,n,120);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}});
+    field(L,R,d,{F,sun:{x:-9999,y:h*3,al:0},yaw:st.ny,signs:false,cam:()=>{const n=.1,m=n/f;cam.up.set(0,1,0);cam.position.set(Math.sin(a)*Math.cos(e)*D1,t.y+Math.sin(e)*D1,Math.cos(a)*Math.cos(e)*D1+t.z);cam.rotation.set(-e,a,0,'YXZ');cam.updateMatrixWorld();cam.projectionMatrix.makePerspective(-w/2*m,w/2*m,(h-c)*m,-c*m,n,120);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}});
     o.turf.visible=o.map.visible=o.shade.visible=false;g.floor.position.y=fy;g.soft.position.y=sy;g.soft.scale.setScalar(1);g.st.disc.visible=true;g.st.disc.scale.setScalar(1);shadeKey='';
     // 방향 이름: 앞은 언제나 화면 위쪽, 등 뒤는 화면 아래쪽. 내가 돌면 이름표가 자리를 바꾼다
     const at=(x,z,y=0)=>{const p=V(x,y,z).project(cam);return[(p.x+1)/2*w,(1-p.y)/2*h]},z=clamp(Math.min(w*.034,h*.05),15,28),hw=f*4.52/dT,cT=h-(h-top)/2-2,hh=f*4.8/dT,foot=c-f*hc/D0,u1=f/D0,mid=mix(h-foot-u1*1.05,cT,q),up=mix(Math.max(top+z*1.1,h-foot-u1*2.42-z*1.5),Math.max(top+z*1.35,cT-hh*.95),q),dn=mix(h-z*(st.nd>.5?1.5:1.5),Math.min(h-10-z*1.35,cT+hh*.93),q),rx=mix(w/2-z*2.4,Math.min(w/2-z*1.5,hw-z*1.2),q);
@@ -1102,7 +1103,7 @@ LAB[14]={enter(){Object.assign(st,{np:0,nk:1,nv:180,ny:180,nd:0,nw:0,nf:0,nq:0})
   walk(){st.np=1.7;st.nq=0;touch();tween({nk:1},2.4,()=>tween({nq:1},3.4,()=>tween({nq:1},.7,()=>this.blink({nk:.16,nv:0},()=>{st.np=2}))))},
   rise(ok){st.nw=ok?1:2;this.blink({nk:1,nv:180,nq:1,np:3})},
   land(){this.blink({nk:0,nv:0,nd:1,np:4})},
-  look(v){if(anim||st.ny==v)return;tween({ny:v},1.6,()=>this.blink({nv:v}))},
+  look(){if(anim)return;const v=st.ny?0:180;tween({ny:v},1.6,()=>this.blink({nv:v,np:5}))},
   say(){const p=st.np;
     if(!p)return`지도에서는 <b>위쪽</b>이 ${Nt}이에요. 그 지도를 땅에 펼치고, 나는 ${Nt}을 보고 섰어요.`;
     if(p==1)return st.nk>.17?'지도 속으로 내려가요. 지도의 <b>위쪽</b>이 어디로 가는지 잘 보세요.':`지도의 <b>위쪽</b>이 이제 <b>내 앞쪽</b>이 됐어요. 땅에 서면 ${Nt}은 위가 아니라 <b>앞</b>이에요.`;
@@ -1111,11 +1112,12 @@ LAB[14]={enter(){Object.assign(st,{np:0,nk:1,nv:180,ny:180,nd:0,nw:0,nf:0,nq:0})
     if(p==1.7)return'이번에는 <b>우리</b>가 내 등 뒤로 걸어가요. 지도는 가만히 있고 <b>우리가 보는 자리</b>만 바뀌어요.';
     if(p==2)return`이제 우리도 ${So}을 보고 있어요. 그런데 ${Nt}이 <b>화면 아래쪽</b>에 있네요! 왜 그럴까요?`;
     if(p==3)return`${st.nw==1?'<b>맞았어요!</b>':'<b>다시 볼까요?</b>'} 지도는 처음 그대로예요. 우리가 <b>북쪽에 서서</b> ${So}을 보니까, 가까운 ${Nt}이 화면 아래쪽에 보여요.`;
-    return st.ny<90?`${So}을 보고 서면 ${Nt}은 <b>내 등 뒤</b>, 그래서 화면 아래쪽에 있어요. 왼손은 ${E}, 오른손은 ${Wt}이에요.`:`${Nt}을 보고 서면 ${So}이 <b>내 등 뒤</b>예요. 왼손과 오른손 쪽도 서로 바뀌었어요.`},
-  pose:()=>st.np==3?st.nw==1?'joy':'teach':st.np==2?'read':st.np==4?'point':'guide',
+    if(p==4)return`${So}을 보고 서니 ${Nt}이 <b>내 등 뒤</b>예요. 그럼 다시 뒤로 돌면 <b>앞</b>과 <b>등 뒤</b>는 어떻게 될까요?`;
+    return`이번에는 ${st.ny<90?So:Nt}이 앞, ${st.ny<90?Nt:So}이 등 뒤예요. <b>보는 쪽</b>에 따라 앞과 등 뒤가 바뀌어요.`},
+  pose:()=>st.np==3?st.nw==1?'joy':'teach':st.np==2?'read':st.np>3?'point':'guide',
   pick:()=>!anim&&st.np==2&&[['지도가 돌았어요',()=>LAB[14].rise(0)],['우리가 반대편에서 봐요',()=>LAB[14].rise(1)]],
-  next:()=>({0:['지도 속으로 들어가기',()=>LAB[14].down()],1:['뒤로 돌아보기',()=>LAB[14].turn()],1.6:['내 등 뒤로 걸어가기',()=>LAB[14].walk()],3:['다시 땅으로 내려가기',()=>LAB[14].land()],4:['해는 어느 쪽에서 볼 수 있을까요?',()=>setStep(0)]})[st.np],
-  ui(){$('#rowNorth').hidden=st.np!=4;$$('[data-nl]').forEach(b=>press(b,+b.dataset.nl==st.ny))}};
+  next:()=>({0:['지도 속으로 들어가기',()=>LAB[14].down()],1:['뒤로 돌아보기',()=>LAB[14].turn()],1.6:['내 등 뒤로 걸어가기',()=>LAB[14].walk()],3:['다시 땅으로 내려가기',()=>LAB[14].land()],4:['다시 뒤로 돌기',()=>LAB[14].look()],5:['그럼 해는 어느 쪽에 있을까요?',()=>setStep(0)]})[st.np],
+  ui(){$('#rowNorth').hidden=st.np!=5}};
 
 /* ========== 왜 남쪽일까: 북반구에 선 나와 적도 쪽의 태양 ==========
    st.hp 단계, hs 태양이 나타난 정도, hy 내가 보는 쪽(180 북, 0 남), hl 내가 선 위도 */
@@ -1256,7 +1258,7 @@ function ui(){
   if(tg){put($('#tagA b'),tg[0]);put($('#tagB b'),tg[1]);put($('#tagA span'),tg[2]);put($('#tagB span'),tg[3])}if(lb)lb.ui();
   {const pk=lb&&lb.pick&&lb.pick(),nx=!anim&&!pk&&(lb?lb.next&&lb.next():st.step==0?tried.남&&['왜 하필 남쪽일까요?',()=>setStep(15)]:0),A2=$('#ask2'),key=pk?pk.map(p=>p[0]).join():'';A2.hidden=!pk;if(A2.dataset.k!==key){A2.dataset.k=key;A2.innerHTML=pk?pk.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join(''):''}A2.onclick=e=>{const b=e.target.closest('button');b&&pk[+b.dataset.i][1]()};const N2=$('#nextBtn');N2.hidden=!nx;if(nx){put(N2,nx[0]);N2.onclick=nx[1]}}
   $('#dirs').hidden=st.step!=0;$('#stage').classList.toggle('look',st.step==0);if(st.step==0){const i=NAMES.indexOf(faceNow()),on=Math.abs(st.f/90-Math.round(st.f/90))<.02,L3=[['왼손',(i+1)%4],['앞',i],['오른손',(i+3)%4]];$$('#dirs span').forEach((e,j)=>{const k=NAMES[L3[j][1]],h=`${L3[j][0]}<b class="${{동:'e',서:'w',남:'s',북:'n'}[k]}">${k}쪽</b>`;if(e.innerHTML!==h)e.innerHTML=h;e.style.opacity=on?1:0});
-    $$('[data-f]').forEach(b=>{press(b,b.dataset.f==faceNow());put(b.lastChild,b.dataset.f in tried?tried[b.dataset.f]+'시간':'')})}
+    $$('[data-f]').forEach(b=>{press(b,b.dataset.f==faceNow()&&Object.keys(tried).length>0);put(b.lastChild,b.dataset.f in tried?tried[b.dataset.f]+'시간':'')})}
   const find=st.step==5&&!st.gp;$('#doll').hidden=!find||(!!st.spot&&st.spot!='밖');$('#dollTip').hidden=!find||!!st.spot||held||st.miss>0;
   if(st.step==5){$('#rowFind').hidden=!!st.gp;$('#rowTilt').hidden=!st.gp;if(st.gp&&st.g<.02)st.gt=1;$('#tilt').value=st.g;put($('#stand'),st.g>.5?'나를 맨 위로':'지구본 세우기');$('#stand').disabled=st.gz<1;$$('[data-g]').forEach(b=>press(b,Math.abs(b.dataset.g-st.g)<.01))}
   const qs=st.step==5&&st.gp&&st.gt&&st.g>.98;if(qs&&!st.gq)st.gq=1;$('#ask').hidden=!qs;$$('#ask button').forEach(b=>b.hidden=(b.dataset.q=='next')!=(st.gq==2));
@@ -1323,7 +1325,7 @@ cv.addEventListener('pointerdown',e=>{if(st.step==5){if(st.gp&&st.gz<1)return;st
 let pull=null;cv.addEventListener('pointermove',e=>{if(pull){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;LAB[st.step].drag&&LAB[st.step].drag(x-pull[0],y-pull[1],x,y);pull=[x,y];return touch()}if(roll){roll[5]=Math.max(roll[5],Math.hypot(e.clientX-roll[0],e.clientY-roll[1]));if(!st.gp){if(roll[5]<6)return;st.gy=roll[3]+(e.clientX-roll[0])*.28;st.gx=clamp(roll[4]+(e.clientY-roll[1])*.22,-35,40);touch();return}st.g=clamp(roll[2]-((e.clientX-roll[0])+(e.clientY-roll[1])*.4)/Math.min(420,box.h*.6));touch();return}if(!drag)return;st.az=clamp(drag[2]-(e.clientX-drag[0])*.35,-80,80);st.el=clamp(drag[3]+(e.clientY-drag[1])*.3,-5,85);touch()});
 for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{if(roll&&k=='pointerup'&&!st.gp&&roll[5]<6){const b=cv.getBoundingClientRect();drop(e.clientX-b.left,e.clientY-b.top)}drag=roll=pull=null});
 /* 새 실험실 단추 */
-$$('[data-nl]').forEach(b=>b.onclick=()=>LAB[14].look(+b.dataset.nl));$('#sunNext').onclick=()=>{if(anim||sn.i>3)return;const t=SH[++sn.i];go('t',t,2.4,touch)};$('#sunAgain').onclick=()=>setStep(6);
+$('#northAgain').onclick=()=>LAB[14].look();$('#sunNext').onclick=()=>{if(anim||sn.i>3)return;const t=SH[++sn.i];go('t',t,2.4,touch)};$('#sunAgain').onclick=()=>setStep(6);
 $('#obReplay').onclick=()=>LAB[7].replay();$('#obNext').onclick=()=>LAB[7].hour();$('#obAgain').onclick=()=>{if(anim)return;if(ob.cur&&ob.cur.pts.length<3)ob.sets=ob.sets.filter(s=>s!==ob.cur);obStart(true);touch()};$('#obReset').onclick=()=>setStep(7);
 $('#obDate').onchange=e=>{const v=e.target.value.split('-').map(Number);if(v.length==3&&v[0]>1900){obDate=v;setStep(7)}};
 $('#ryPlay').onclick=()=>{if(st.ry>=360)st.ry=0;st.play=!st.play;touch()};$('#ryT').oninput=e=>{st.play=false;st.ry=+e.target.value;touch()};
