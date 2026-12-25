@@ -564,7 +564,7 @@ const FACE={남:0,동:90,북:180,서:270},NAMES=['남','동','북','서'],faceNo
 const hours=k=>{let n=0;for(let t=6.55;t<18.5;t+=.1){const d=seen((t-NOON)*15*D,36);if(front(d,FACE[k])>-1e-6)n++}return Math.round(n/10)};
 let tried={};
 let box={w:0,h:0,head:0};const measure=()=>{const e=$('#stage'),H=$('#app header');box={w:e.clientWidth,h:e.clientHeight,head:getComputedStyle(H).position=='absolute'?H.offsetHeight:6}};
-function layout(){const{w,h}=box;if(st.step==13)return LAB[13].lay();if([1,5,6,7,10,11,14].includes(st.step)||(st.step==8&&(!cm.p||cm.p>3)))return{A:[0,0,w,h],w,h};
+function layout(){const{w,h}=box;if(st.step==13)return LAB[13].lay();if([1,5,6,7,10,11,14,15].includes(st.step)||(st.step==8&&(!cm.p||cm.p>3)))return{A:[0,0,w,h],w,h};
   if(st.step==9&&st.os>.5&&st.sp<1){if(st.sp<.002)return{A:[0,0,w,h],w,h};const q=w/h>1.02?w-Math.round(w/2):h-Math.round(h/2),e=Math.round(q*st.sp);return w/h>1.02?{A:[0,0,w-e,h],B:[w-e,0,q,h],w,h}:{A:[0,0,w,h-e],B:[0,h-e,w,q],w,h}}
   return w/h>1.02?{A:[0,0,Math.round(w/2),h],B:[Math.round(w/2),0,w-Math.round(w/2),h],w,h}:{A:[0,0,w,Math.round(h/2)],B:[0,Math.round(h/2),w,h-Math.round(h/2)],w,h}}
 const port=(L,[x,y,w,h])=>{renderer.setViewport(x,L.h-y-h,w,h);renderer.setScissor(x,L.h-y-h,w,h);renderer.setScissorTest(true)};
@@ -1117,6 +1117,44 @@ LAB[14]={enter(){Object.assign(st,{np:0,nk:1,nv:180,ny:180,nd:0,nw:0,nf:0,nq:0})
   next:()=>({0:['지도 속으로 들어가기',()=>LAB[14].down()],1:['뒤로 돌아보기',()=>LAB[14].turn()],1.6:['내 등 뒤로 걸어가기',()=>LAB[14].walk()],3:['다시 땅으로 내려가기',()=>LAB[14].land()],4:['해는 어느 쪽에서 볼 수 있을까요?',()=>setStep(0)]})[st.np],
   ui(){$('#rowNorth').hidden=st.np!=4;$$('[data-nl]').forEach(b=>press(b,+b.dataset.nl==st.ny))}};
 
+/* ========== 왜 남쪽일까: 북반구에 선 나와 적도 쪽의 태양 ==========
+   st.hp 단계, hs 태양이 나타난 정도, hy 내가 보는 쪽(180 북, 0 남), hl 내가 선 위도 */
+LAB[15]={enter(){Object.assign(st,{hp:0,hs:0,hy:180,hl:36,hw:0})},
+  draw(L){const o=space,[X,Y,w,h]=L.A,asp=w/h,lon=128*D,f=st.hl*D,all=[o.look,o.up,o.upL,o.lookL,o.eq,o.kr,o.al,o.np,o.dir[0],o.dir[1]];all.forEach(q=>q.visible=false);o.axis.visible=true;
+    o.spin.rotation.y=LS-lon;const U=V(Math.cos(f)*Math.cos(lon),Math.sin(f),-Math.cos(f)*Math.sin(lon)),W=V(Math.sin(lon),0,Math.cos(lon)),No=V(-Math.sin(f)*Math.cos(lon),Math.cos(f),Math.sin(f)*Math.sin(lon)),s=.36;
+    o.st.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(W,U,No)).multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),st.hy*D));o.st.position.copy(U).multiplyScalar(1.004);o.st.scale.setScalar(s);
+    o.st.disc.visible=false;const sg=o.st.userData.signs;sg.동.visible=sg.서.visible=false;o.st.userData.env(.62,s);
+    const on=ease(st.hs,0,1);o.sun.visible=o.rays.visible=on>.01;o.sun.scale.setScalar(Math.max(.01,on));o.earth.material.uniforms.fill.value=mix(.85,.52,on);o.air.material.uniforms.k.value=1;o.stars.userData.dim(1);
+    const x=S.clone().negate(),K=V().crossVectors(x,N).normalize().addScaledVector(S,.62).addScaledVector(N,.16).normalize(),rt=V().crossVectors(N,K).normalize(),t=rt.clone().multiplyScalar(asp>1.25?-.42:-.2).addScaledVector(N,.2),fit=Math.max((asp>1.25?1.9:1.72)/(FIT*asp),1.72/FIT);
+    aim(o.cam,{p:t.clone().addScaledVector(K,fit),t,up:N});o.cam.aspect=asp;o.cam.fov=28;o.cam.updateProjectionMatrix();o.stars.position.copy(o.cam.position);o.sc.updateMatrixWorld(true);view(L,L.A,'#04060b',o.sc,o.cam);
+    o.sun.scale.setScalar(1);o.st.disc.visible=true;sg.동.visible=sg.서.visible=true;
+    // 겹쳐 그리기: 북반구·남반구, 적도, 방향, 눈길
+    const at=v=>{const p=v.clone().project(o.cam);return[X+(p.x+1)/2*w,Y+(1-p.y)/2*h]},z=clamp(Math.min(w*.024,h*.038),13,22),e1=V().crossVectors(N,K).normalize(),e2=V().crossVectors(e1,N).normalize(),dc=o.cam.position.length(),kc=o.cam.position.clone().normalize(),v0=V().crossVectors(kc,e1).normalize(),cs=1/dc,sn=Math.sqrt(1-cs*cs);
+    const rim=a=>at(kc.clone().multiplyScalar(cs).addScaledVector(e1,Math.cos(a)*sn).addScaledVector(v0,Math.sin(a)*sn)),eq=[],lim=Math.acos(clamp(cs/Math.max(.2,e2.dot(kc)),-1,1));
+    for(let i=0;i<=40;i++){const a=mix(-lim,lim,i/40);eq.push(at(e1.clone().multiplyScalar(Math.sin(a)).addScaledVector(e2,Math.cos(a))))}
+    const top=[],bot=[],c0=at(V(0,0,0));for(let i=0;i<=60;i++){const a=i/60*Math.PI*2,p=rim(a);(p[1]<c0[1]?top:bot).push(p)}const ang=p=>Math.atan2(p[1]-c0[1],p[0]-c0[0]);top.sort((a,b)=>ang(b)-ang(a));bot.sort((a,b)=>ang(b)>0&&ang(a)>0?ang(a)-ang(b):0);
+    const R=Math.hypot(rim(0)[0]-c0[0],rim(0)[1]-c0[1]),yq=eq[40][1],poly=a=>'M'+a.map(p=>P(p[0])+' '+P(p[1])).join('L')+'Z',k0=mix(.3,.13,on),nH=st.hl>=0;let g=`<path d="${poly([...eq,...top.filter(p=>p[1]<yq)])}" fill="#ffd84f" fill-opacity="${P(nH?k0*10+.6:k0*8)/10}"/><path d="${poly([...eq,...bot.filter(p=>p[1]>eq[40][1])])}" fill="#58b8ff" fill-opacity="${P(nH?k0*8:k0*10+.6)/10}"/>`+line(eq,'#fff',z*.2);
+    const chipS=(x0,y,t,bg,fg,an=0)=>{const bw=z*(t.length*.92+1.2),bx=clamp(an?x0-bw:x0,X+4,X+w-bw-4);return`<rect x="${P(bx)}" y="${P(y-z*.95)}" width="${P(bw)}" height="${P(z*1.9)}" rx="${P(z*.95)}" fill="${bg}"/><text x="${P(bx+bw/2)}" y="${P(y+z*.36)}" text-anchor="middle" font-size="${P(z)}" font-weight="800" fill="${fg}">${t}</text>`},rx=dy=>c0[0]+Math.sqrt(Math.max(0,R*R-dy*dy))+z*.7;
+    g+=chipS(rx(R*.55),c0[1]-R*.55,'북반구','#ffd84f','#26262a')+chipS(eq[40][0]+z*.7,yq,'적도','#fff','#26262a')+chipS(rx(R*.6),c0[1]+R*.6,'남반구','#58b8ff','#0c2234');
+    const M=(la,r=1)=>o.spin.localToWorld(V(Math.cos(la*D)*Math.cos(lon),Math.sin(la*D),-Math.cos(la*D)*Math.sin(lon)).multiplyScalar(r)),head=o.st.localToWorld(V(0,1.36,0)),hp=at(head),foot=at(M(st.hl));
+    if(st.hp){const a=at(M(st.hl+33,1.03)),b=at(M(st.hl-33,1.03));g+=pill(a[0],a[1],'북',z*1.05)+pill(b[0],b[1],'남',z*1.05)}
+    const nm=nH?'우리나라':'호주',np=at(M(st.hl,1).add(V(0,0,0)));if(Math.abs(Math.abs(st.hl)-(nH?36:30))<1)g+=chipS(np[0]+z*1.8,np[1]+z*.2,nm,'#0c1613','#fff');
+    if(on>.95&&Math.abs(st.hy%180)<1){const see=(st.hy%360==0)==nH,dir=see?S:o.st.localToWorld(V(0,1.36,-1)).sub(head).normalize(),q0=at(head.clone().addScaledVector(dir,.3)),q1=at(head.clone().addScaledVector(dir,see?.95:.62)),col=see?'#ffd84f':'#cfd8e6';g+=line([q0,q1],col,z*.32)+tip(q0,[q1[0]+(q1[0]-q0[0])*.12,q1[1]+(q1[1]-q0[1])*.12],col,z*1.05);const m=[(q0[0]+q1[0])/2,(q0[1]+q1[1])/2];const nb=at(M(st.hl+33,1.03));g+=chipS(see?m[0]-z*2.7:nH?nb[0]+z*1.5:q1[0]+z*.6,clamp(see?m[1]-z*1.7:nH?nb[1]-z*.3:q1[1]-z*1.1,Y+box.head+z*1.3,Y+h-z*1.4),see?'해가 보여요':'해가 안 보여요',see?'#ffd84f':'#cfd8e6','#26262a')}
+    setSvg(g)},
+  half(k){if(k!='북')return st.hw=1,touch();st.hw=0;st.hp=1;touch();tween({hs:1},2.4,touch)},
+  face(k){if(k=='북'){st.hw=1;return touch()}st.hw=0;st.hp=1.5;touch();tween({hy:0},1.8,()=>{st.hp=2;touch()})},
+  south(){st.hp=2.5;touch();tween({hl:-30},3,()=>tween({hl:-30},1.6,()=>tween({hy:180},1.8,()=>{st.hp=3;touch()})))},
+  say(){const p=st.hp;
+    if(!p)return(st.hw?'우리나라는 <b>적도보다 위쪽</b>에 있어요. 다시 골라 볼까요? ':'')+(st.hw?'':'<b>왜 하필 남쪽일까요?</b> 지구를 보면 알 수 있어요. 적도는 지구를 <b>북반구</b>와 <b>남반구</b>로 나눠요. 우리나라는 어느 쪽에 있나요?');
+    if(p==1)return st.hs<1?'맞아요, <b>북반구</b>예요! 이제 태양을 불러올게요.':st.hw?`${Nt}을 보고 있으니 해가 <b>등 뒤</b>에 있어서 안 보여요. 다른 쪽을 골라 보세요.`:'태양은 <b>적도 쪽</b>을 가장 똑바로 비춰요. 북반구에 선 내가 해를 보려면 <b>어느 쪽</b>을 보고 서야 할까요?';
+    if(p==1.5)return`적도가 있는 ${So}으로 돌아서요.`;
+    if(p==2)return`우리나라는 <b>북반구</b>에 있어요. 그래서 적도 쪽 하늘에 있는 해를 보려면 ${So}을 보고 서야 해요!`;
+    if(p==2.5)return st.hl>-29?'만약 <b>남반구</b>에 서면 어떻게 될까요? 호주로 가 볼게요.':`${So}을 보니 해가 <b>등 뒤</b>에 있어요! 반대로 돌아서 볼까요?`;
+    return`남반구 호주에서는 적도가 ${Nt}에 있어요. 그래서 호주 친구들은 우리와 반대로 ${Nt}을 보고 서요!`},
+  pose:()=>[2,3].includes(st.hp)?'joy':!st.hp||st.hp==1?'read':'point',
+  pick:()=>anim?0:!st.hp?[['북반구',()=>LAB[15].half('북')],['남반구',()=>LAB[15].half('남')]]:st.hp==1&&[['북쪽 보기',()=>LAB[15].face('북')],['남쪽 보기',()=>LAB[15].face('남')]],
+  next:()=>({2:['남반구에 서면 어떨까요?',()=>LAB[15].south()],3:['태양의 위치를 기록해 볼까요?',()=>setStep(6)]})[st.hp],ui(){}};
+
 /* ==================== 단원 마무리 게임: 지구 운전사 ====================
    지구를 자전(시각)·공전(날짜)시키면 마을 하늘이 실제 별 자료로 바뀐다. 부탁은 모두 그 하늘을 보고 판정한다
    마을 그림: Fluent Emoji, Copyright (c) Microsoft Corporation, MIT License, https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE */
@@ -1216,7 +1254,7 @@ function ui(){
   const lb=LAB[st.step],tg=lb&&lb.tags;$('#tagA').hidden=$('#tagB').hidden=st.step==1||st.step==5||(lb&&!tg);$('#cam').toggleAttribute('hidden',st.step!=8||cm.p>0);$('#frame').hidden=$('#shots').hidden=$('#views').hidden=true;$('#app').classList.toggle('light',st.step==11);$('#app').classList.toggle('game',st.step==13);$('#gm').hidden=$('#gf').hidden=st.step!=13;$('#memoBtn').style.display=st.step==13?'none':'';$('#ox').hidden=st.step!=11;put($('#tagA b'),st.step==0?'밖에서 보면':'우주에서 보면');put($('#tagB b'),st.step==0?'내 눈으로 보면':st.step==3?'땅에서 옆으로 보면':'땅에서 보면');
   put($('#tagA span'),st.step==0?'밝은 쪽이 내가 볼 수 있는 쪽이에요':st.step==3?'몸이 얼마나 기울어 서 있나요?':'태양은 제자리, 땅이 돌아요');put($('#tagB span'),st.step==0?'왼손 끝에서 오른손 끝까지 보이는 하늘':st.step==3?'한낮의 태양은 어느 쪽인가요?':'땅은 제자리, 태양이 움직여 보여요');
   if(tg){put($('#tagA b'),tg[0]);put($('#tagB b'),tg[1]);put($('#tagA span'),tg[2]);put($('#tagB span'),tg[3])}if(lb)lb.ui();
-  {const pk=lb&&lb.pick&&lb.pick(),nx=!anim&&!pk&&(lb?lb.next&&lb.next():st.step==0?tried.남&&['태양의 위치를 기록해 볼까요?',()=>setStep(6)]:0),A2=$('#ask2'),key=pk?pk.map(p=>p[0]).join():'';A2.hidden=!pk;if(A2.dataset.k!==key){A2.dataset.k=key;A2.innerHTML=pk?pk.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join(''):''}A2.onclick=e=>{const b=e.target.closest('button');b&&pk[+b.dataset.i][1]()};const N2=$('#nextBtn');N2.hidden=!nx;if(nx){put(N2,nx[0]);N2.onclick=nx[1]}}
+  {const pk=lb&&lb.pick&&lb.pick(),nx=!anim&&!pk&&(lb?lb.next&&lb.next():st.step==0?tried.남&&['왜 하필 남쪽일까요?',()=>setStep(15)]:0),A2=$('#ask2'),key=pk?pk.map(p=>p[0]).join():'';A2.hidden=!pk;if(A2.dataset.k!==key){A2.dataset.k=key;A2.innerHTML=pk?pk.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join(''):''}A2.onclick=e=>{const b=e.target.closest('button');b&&pk[+b.dataset.i][1]()};const N2=$('#nextBtn');N2.hidden=!nx;if(nx){put(N2,nx[0]);N2.onclick=nx[1]}}
   $('#dirs').hidden=st.step!=0;$('#stage').classList.toggle('look',st.step==0);if(st.step==0){const i=NAMES.indexOf(faceNow()),on=Math.abs(st.f/90-Math.round(st.f/90))<.02,L3=[['왼손',(i+1)%4],['앞',i],['오른손',(i+3)%4]];$$('#dirs span').forEach((e,j)=>{const k=NAMES[L3[j][1]],h=`${L3[j][0]}<b class="${{동:'e',서:'w',남:'s',북:'n'}[k]}">${k}쪽</b>`;if(e.innerHTML!==h)e.innerHTML=h;e.style.opacity=on?1:0});
     $$('[data-f]').forEach(b=>{press(b,b.dataset.f==faceNow());put(b.lastChild,b.dataset.f in tried?tried[b.dataset.f]+'시간':'')})}
   const find=st.step==5&&!st.gp;$('#doll').hidden=!find||(!!st.spot&&st.spot!='밖');$('#dollTip').hidden=!find||!!st.spot||held||st.miss>0;
@@ -1350,7 +1388,7 @@ $('#memo').addEventListener('click',e=>{const b=e.target.closest('button');if(e.
 addEventListener('keydown',e=>{if(e.key=='Escape')$('#memo').hidden=true});
 
 /* ==================== 표지·목차·차시 이동 ==================== */
-const LS6=[{t:'하루 동안 태양과 별의 위치는 어떻게 달라질까?',h:'태양과 별의 위치',e:'태양과 별',p:'과학 88~91쪽',d:'태양 붙임딱지 붙이기, 별의 위치 직접 표시하기',s:[[14,'지도와 방향'],[0,'어디를 볼까?'],[6,'태양 관찰'],[7,'별 관찰']]},
+const LS6=[{t:'하루 동안 태양과 별의 위치는 어떻게 달라질까?',h:'태양과 별의 위치',e:'태양과 별',p:'과학 88~91쪽',d:'태양 붙임딱지 붙이기, 별의 위치 직접 표시하기',s:[[14,'지도와 방향'],[0,'어디를 볼까?'],[15,'왜 남쪽?'],[6,'태양 관찰'],[7,'별 관찰']]},
  {t:'지구의 자전을 알아볼까?',h:'지구의 자전',e:'자전',p:'과학 92~93쪽',d:'땅에서 우주로, 지구본에 나 붙이기, 역할놀이',s:[[1,'<i>땅에서 </i>우주로'],[5,'지구본<i> 실험</i>'],[2,'지구 돌리기'],[12,'역할놀이'],[3,'왜 남쪽<i> 하늘</i>?'],[4,'거꾸로<i> 돌면</i>?']]},
  {t:'낮과 밤이 생기는 까닭은 무엇일까?',h:'낮과 밤',e:'낮과 밤',p:'과학 94~95쪽',d:'지구본에 카메라를 붙이고 화면으로 확인하기',s:[[8,'카메라 실험']]},
  {t:'지구의 공전을 알아볼까?',h:'지구의 공전',e:'공전',p:'과학 96~97쪽',d:'교실을 한 바퀴 돌다가 우주로 바꾸기',s:[[9,'공전 실험']]},
@@ -1369,7 +1407,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-l6]');if(b
 /* 이전 화면: 화면이 멈춰 있을 때마다 모습을 적어 두었다가, 잘못 눌렀을 때 바로 앞 모습으로 되돌린다 */
 let past=[],nowS=null;const bookNow=()=>$('#book').hidden?'':$('#cv').hidden?'toc':'cv';
 const copy=()=>({page:bookNow(),lesson,st:{...st},note,good,tried:{...tried},q,obDate:[...obDate],ob:{...ob,sets:ob.sets.map(x=>({...x,pts:[...x.pts]})),ci:ob.sets.indexOf(ob.cur)},cm:{...cm,shot:{...cm.shot}},ss:{...ss,found:{...ss.found}},sn:{...sn,p:[...sn.p]},ov:{...ov,seen:{...ov.seen}},ox:{...ox},oxA});
-const mark=()=>{if(!$('#book').hidden)return bookNow();const n=st.step,r=v=>Math.round(v*50);return[lesson,n,n==0?st.f+Object.keys(tried).join():n==14?[st.np,st.ny]:n==1?[r(st.u),st.v>.5]:n==2?[st.quiz,st.open,st.top]:n==3?st.lat:n==4?st.rev:n==5?[st.gp,st.gq,r(st.g)]:n==6?[sn.i,sn.p.length]:n==7?[obDate,ob.sets.map(x=>x.n+x.pts.length),ob.h,!!ob.cur]:n==8?[cm.p,cm.q,cm.dn,cm.f,cm.real,Object.keys(cm.shot)]:n==9?[st.os,spotNow(),ov.ask,ov.two,ov.qz,ov.top,ov.tm]:n==10?[ss.i,ss.nq||0,Object.keys(ss.found),ss.ask,ss.free]:n==11?[JSON.stringify(ox),oxA]:''].join('|')};
+const mark=()=>{if(!$('#book').hidden)return bookNow();const n=st.step,r=v=>Math.round(v*50);return[lesson,n,n==0?st.f+Object.keys(tried).join():n==15?[st.hp,st.hw]:n==14?[st.np,st.ny]:n==1?[r(st.u),st.v>.5]:n==2?[st.quiz,st.open,st.top]:n==3?st.lat:n==4?st.rev:n==5?[st.gp,st.gq,r(st.g)]:n==6?[sn.i,sn.p.length]:n==7?[obDate,ob.sets.map(x=>x.n+x.pts.length),ob.h,!!ob.cur]:n==8?[cm.p,cm.q,cm.dn,cm.f,cm.real,Object.keys(cm.shot)]:n==9?[st.os,spotNow(),ov.ask,ov.two,ov.qz,ov.top,ov.tm]:n==10?[ss.i,ss.nq||0,Object.keys(ss.found),ss.ask,ss.free]:n==11?[JSON.stringify(ox),oxA]:''].join('|')};
 let busy=false;function remember(){if(busy||anim||st.play||want!=null||held||hold||pull||roll||ss.moving)return;const k=mark();if(nowS&&nowS.k!=k){past.push(nowS);if(past.length>60)past.shift()}nowS={k,s:copy()};backs()}
 const backs=()=>$$('.back').forEach(b=>b.disabled=!past.length);
 function goBack(){const p=nowS&&(anim||st.play||want!=null)&&$('#book').hidden?nowS:past.pop();if(!p)return;busy=true;stop();clearTimeout(back);hold=null;$('#memo').hidden=true;const c=p.s;if(c.page)page(c.page);else{if(lesson!=c.lesson||!$('#book').hidden)openLesson(c.lesson,c.st.step);else if(st.step!=c.st.step)setStep(c.st.step)}
@@ -1382,7 +1420,7 @@ if(SHR.only>=0){document.documentElement.style.setProperty('--edge','0px');$('#e
 $('[data-go]').onclick=()=>page('toc');$('#home').onclick=()=>page('toc');$('#memoBtn').onclick=()=>memo(lesson);
 
 /* ---------- 시작 ---------- */
-function warm(){const keep={...st};for(const n of[14,6,7,12,8,9,10,13].filter(n=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==n))){st.step=n;LAB[n].enter();if(n==8){for(const p of[4,5]){cm.p=p;draw()}cm.p=3;st.cz=st.lp=1}draw();if(n==14){st.nk=.16;draw();st.nk=0;st.nd=1;draw()}if(n==9){st.os=1;draw();st.sp=1;draw()}if(n==13)for(const q of[0,2,4]){gOpen(q);draw()}LAB[n].enter()}for(const q of[{step:1,u:0},{step:1,u:.22},{step:1,u:.6},{step:1,u:1,w:.5},{step:2,t:12.5},{step:2,t:21},{step:3},{step:5,gp:1,gz:1,g:.5},{step:0,t:12.5}].filter(q=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==q.step))){Object.assign(st,keep,q);draw()}Object.assign(st,keep);shadeKey='';placed=''}
+function warm(){const keep={...st};for(const n of[14,15,6,7,12,8,9,10,13].filter(n=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==n))){st.step=n;LAB[n].enter();if(n==8){for(const p of[4,5]){cm.p=p;draw()}cm.p=3;st.cz=st.lp=1}draw();if(n==15){st.hp=2;st.hs=1;draw()}if(n==14){st.nk=.16;draw();st.nk=0;st.nd=1;draw()}if(n==9){st.os=1;draw();st.sp=1;draw()}if(n==13)for(const q of[0,2,4]){gOpen(q);draw()}LAB[n].enter()}for(const q of[{step:1,u:0},{step:1,u:.22},{step:1,u:.6},{step:1,u:1,w:.5},{step:2,t:12.5},{step:2,t:21},{step:3},{step:5,gp:1,gz:1,g:.5},{step:0,t:12.5}].filter(q=>SHR.only<0||LS6[SHR.only].s.some(x=>x[0]==q.step))){Object.assign(st,keep,q);draw()}Object.assign(st,keep);shadeKey='';placed=''}
 const load=(k,u)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.anisotropy=8;t.needsUpdate=true;ok([k,t])};i.onerror=no;i.src=u||IMG[k]});
 const fonts=Promise.race([Promise.all(['700','800'].map(w=>document.fonts.load(w+' 60px Pretendard','동서남북자전축적도우리나라머리위태양쪽오전후0123456789:'))),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
 Promise.all([Promise.all(['day','night','clouds','field','disc','face','school','room','stand','lampP','starP','desk','klass','board','wood','korea','kmap','turf','view0','view1','view2'].map(k=>load(k))),fonts,Promise.all(Object.keys(FIGI).map(k=>load(k,FIGI[k])))]).then(([l,,fl])=>{
