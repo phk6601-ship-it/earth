@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- 4. 지구의 운동 · 제작: 강북초 박홍균 · 무단 복제 시 처벌될 수 있습니다. -->
+<!-- 4. 지구의 운동 · 제작: 대구강북초 박홍균 · 무단 복제 시 처벌될 수 있습니다. -->
 <html lang="ko">
 <head>
-<meta name="author" content="강북초 박홍균"><meta name="copyright" content="ⓒ 2026 강북초 박홍균. 무단 복제 시 처벌될 수 있습니다.">
+<meta name="author" content="대구강북초 박홍균"><meta name="copyright" content="ⓒ 2026 대구강북초 박홍균. 무단 복제 시 처벌될 수 있습니다.">
 <meta charset="utf-8">
 <title>4. 지구의 운동</title>
 <meta name="claude:search" content="초등학교 6학년 과학 「4. 지구의 운동」 단원 전체를 담은 3D 체험 교과서. 표지와 목차에서 차시를 골라 태양 붙임딱지 붙이기, 밤하늘의 별 위치 표시하기, 지구본에 카메라를 붙이는 낮과 밤 실험, 자전 역할놀이, 교실이 우주로 바뀌는 공전 실험, 계절별 별자리 찾기를 하고 실험관찰 기록장으로 정리한다. 지구 머리 캐릭터가 안내한다.">
@@ -158,7 +158,7 @@ footer.qz #clock,footer.qz #time,footer.qz .tick{visibility:hidden}
       <p class="big">하루 동안 태양과 별을 관찰하여<br>위치 변화의 규칙성을 찾을 수 있어요. <small>(84쪽~99쪽)</small></p>
       <p>지구의 자전과 공전으로 나타나는 낮과 밤,<br>계절별 별자리의 변화를 탐구해 봅시다.</p>
       <div class="go"><button data-go="toc">수업 시작하기</button></div>
-      <p class="cr">제작 <b>강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p>
+      <p class="cr">제작 <b>대구강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.<br>수업에서는 자유롭게 쓰셔도 됩니다. 수정해서 다시 올리거나 파는 것은 안 됩니다.</p>
       <div class="model"><b>자전</b><img data-img="model" alt="기울어진 채 도는 지구본과 웃는 태양"></div>
     </div>
     <div class="art">
@@ -168,7 +168,7 @@ footer.qz #clock,footer.qz #time,footer.qz .tick{visibility:hidden}
   </div>
   <div class="page" id="toc" hidden>
     <div class="side"><div class="tl"><button class="back">◀ 이전 화면</button><span class="pillt">4. 지구의 운동</span></div><h2>목차</h2><img data-img="read" alt=""></div>
-    <div class="ls"><ol></ol><p class="cr">제작 <b>강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p></div>
+    <div class="ls"><ol></ol><p class="cr">제작 <b>대구강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.<br>수업에서는 자유롭게 쓰셔도 됩니다. 수정해서 다시 올리거나 파는 것은 안 됩니다.</p></div>
   </div>
 </section>
 <section id="memo" hidden aria-label="실험관찰 기록장"><article tabindex="-1"></article></section>
@@ -1265,7 +1265,7 @@ LAB[13]={enter(){gOpen(-1)},
   tap(x,y){if(G.m==3&&G.ph=='place'){GQ[3].tap(x,y);touch()}},
   ui(){const m=G.m,Q=GQ[m],hub=m<0,n=G.star.slice(0,6).filter(Boolean).length,tot=G.star.reduce((a,b)=>a+b,0);$('#gm').hidden=$('#gf').hidden=false;$('#gn').hidden=!hub;$('#gv').hidden=hub||m==2;$$('#gn button').forEach((b,i)=>{b.disabled=i==6&&n<4;const h=i==6&&n<4?'부탁 4개 뒤에 열려요':'★'.repeat(G.star[i])+'☆'.repeat(3-G.star[i]),u=b.querySelector('u');put(u,h);b.classList.toggle('got',G.star[i]>0);b.classList.toggle('nx',i==(n<6?G.star.findIndex(x=>!x):6))});
     const L=layout(),R=L.B||L.A,c=$('#gc');c.hidden=hub||m==2;c.style.left=R[0]+R[2]/2+'px';c.style.top=R[1]+(R[1]?34:box.head+30)+'px';put(c,`${gClock()} · ${gSeason()}`);
-    const T=$('#gt');T.hidden=!hub&&m!=6;T.className=hub?'hub':'exam';const th=hub?`<h2>지구 운전사</h2><p>별 ${tot}개 모음</p><p class="cr">제작 <b>강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p>`:`<b>${Math.ceil(G.left)}초</b><b>${G.sc}개</b>`;if(T.dataset.h!==th)T.innerHTML=T.dataset.h=th;
+    const T=$('#gt');T.hidden=!hub&&m!=6;T.className=hub?'hub':'exam';const th=hub?`<h2>지구 운전사</h2><p>별 ${tot}개 모음</p><p class="cr">제작 <b>대구강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p>`:`<b>${Math.ceil(G.left)}초</b><b>${G.sc}개</b>`;if(T.dataset.h!==th)T.innerHTML=T.dataset.h=th;
     const who=hub?IMG.wave:IMG['em_'+GN[m][0]],im=$('#gf img');if(im.src!==who)im.src=who;put($('#gb b'),hub?'지구 운전사':GN[m][1]);
     const tx=hub?n==6?'마을의 부탁을 모두 들어주었어요! <b>운전면허 시험</b>에서 최고 기록에 도전해 보세요.':n?'다음에는 누구의 부탁을 들어줄까요?':'내가 지구를 직접 운전해요! 마을 친구를 눌러 부탁을 들어주세요.':m==6&&G.ph=='play'?(G.ok>0?'<i>성공!</i> 다음은 ':'')+EX[G.or][0]+'을 만들어 주세요!':G.msg||Q.h;const p=$('#gb p');if(p.dataset.h!==tx)p.innerHTML=p.dataset.h=tx;$('#gb').className=G.ph=='bad'?'bad':G.ph=='win'?'ok':'';
     const lev=(k,d,t,o='')=>`<button data-gd="${k}${d}" ${o}>${t}</button>`;let k='';if(!hub){if(G.ph=='bad')k='<button class="main" data-gm="'+m+'" data-re="1">다시 해 보기</button>';else if(G.ph=='ready')k='<button class="main" data-gx="1">시작!</button>';else if(G.ph=='place')k=Q.pick?`<div class="pk">${Q.pick.map(x=>`<button data-gp="${x}">${G.ord&&m==2&&G.ord.includes(x)?`<i>${G.ord.indexOf(x)+1}</i>`:''}${x}${m==1?'쪽':''}</button>`).join('')}</div>`:G.cam?'<button class="main" data-gx="2">사진기 고정!</button>':'';else if(G.ph=='play')k=(!Q.rot?'':`<div class="lv"><span>자전</span>${Q.rot==2?lev('h',-1,'◀ 동→서'):''}${lev('h',1,'서→동 ▶')}</div>`)+(Q.rev?`<div class="lv o"><span>공전</span>${lev('r',1,Q.rev<0?'봄에 멈춤':'다음 계절로 ▶',Q.rev<0?'disabled':'')}</div>`:'');k+=G.ph=='win'?'':`<button class="out" data-gm="-1">마을로</button>`}
@@ -1418,7 +1418,7 @@ function sheet(k){if(k=='낮'||k=='밤'){const c=$(`#shots [data-s="${k}"] canva
   else{const S=ob.sets.filter(s=>s.pts.length>1);if(!S.length)return'';for(const s of S){const c={'#ffc12e':'#f0a500','#7fd3ff':'#2f8fd0','#ff9ec0':'#e0608f','#a8f08a':'#4c9f3c'}[s.c],q=s.pts.map(p=>{const a=F.at(p.d);return[a.x,a.y]});q.forEach((p,i)=>{const L=p[0]<W/2-60,M=Math.abs(p[0]-W/2)<=60;h+=star(p[0],p[1],9,c)+tx(p[0]+(M?0:L?-15:15),p[1]+(M?27:5),hourName(s.pts[i].h).replace(/^..\s/,i&&s.pts[i].h!=24?'':'$&'),M?'middle':L?'end':'start','#555')});h+=tx(q[0][0],q[0][1]+28,s.n,'middle',c)}}
   return`<svg class="pic" viewBox="0 0 ${W} ${H}" role="img" aria-label="${k} 관찰 결과">${h}</svg>`}
 function memo(n){mi=n;const q=NOTE[n],a=$('#memo article');$('#memo').hidden=false;$('#memo').style.setProperty('--c',`var(--l${n+1})`);
-  a.innerHTML=`<header><h2>${q.t} <span style="font-size:.62em;font-weight:600;color:#6d6d70">${q.p}</span></h2>${SHR.stu?'':`<button data-md="pick" aria-pressed="${mode=='pick'}">골라 넣기</button><button data-md="open" aria-pressed="${mode=='open'}">가림막 열기</button>`}<button data-x>닫기</button></header>`+(SHR.stu?'<p class="me">관찰한 것을 떠올리며 <b>내 실험관찰 책에 직접</b> 써 보세요. 답은 선생님과 함께 확인해요.</p>':'')+q.i.map(([h,p,...L])=>`<h3>${h}<span>${p}</span></h3>`+L.map(t=>t=='TAB'?`<table><tr><th>지구 역할을 맡은<br>사람이 회전하는 방향</th><th>전등의 위치 변화<br>(태양)</th><th>별 역할을 맡은<br>사람의 위치 변화</th></tr><tr><td>서쪽 → 동쪽</td><td>${fill('[[동쪽 → 서쪽|서쪽 → 동쪽]]')}</td><td>${fill('[[동쪽 → 서쪽|서쪽 → 동쪽]]')}</td></tr><tr><td>위에서 보면<br><b>시계 반대 방향</b></td><td>${fill('{{시계 방향}}')}</td><td>${fill('{{시계 방향}}')}</td></tr></table>`:t.startsWith('PIC')?sheet(t.slice(3)):`<p>${fill(t)}</p>`).join('')).join('')+'<p class="cr">제작 <b>강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p>';a.scrollTop=0;a.focus()}
+  a.innerHTML=`<header><h2>${q.t} <span style="font-size:.62em;font-weight:600;color:#6d6d70">${q.p}</span></h2>${SHR.stu?'':`<button data-md="pick" aria-pressed="${mode=='pick'}">골라 넣기</button><button data-md="open" aria-pressed="${mode=='open'}">가림막 열기</button>`}<button data-x>닫기</button></header>`+(SHR.stu?'<p class="me">관찰한 것을 떠올리며 <b>내 실험관찰 책에 직접</b> 써 보세요. 답은 선생님과 함께 확인해요.</p>':'')+q.i.map(([h,p,...L])=>`<h3>${h}<span>${p}</span></h3>`+L.map(t=>t=='TAB'?`<table><tr><th>지구 역할을 맡은<br>사람이 회전하는 방향</th><th>전등의 위치 변화<br>(태양)</th><th>별 역할을 맡은<br>사람의 위치 변화</th></tr><tr><td>서쪽 → 동쪽</td><td>${fill('[[동쪽 → 서쪽|서쪽 → 동쪽]]')}</td><td>${fill('[[동쪽 → 서쪽|서쪽 → 동쪽]]')}</td></tr><tr><td>위에서 보면<br><b>시계 반대 방향</b></td><td>${fill('{{시계 방향}}')}</td><td>${fill('{{시계 방향}}')}</td></tr></table>`:t.startsWith('PIC')?sheet(t.slice(3)):`<p>${fill(t)}</p>`).join('')).join('')+'<p class="cr">제작 <b>대구강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p>';a.scrollTop=0;a.focus()}
 $('#memo').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id=='memo'||b&&'x'in b.dataset){$('#memo').hidden=true;return}if(!b)return;if(b.dataset.md){mode=b.dataset.md;return memo(mi)}
   const s=b.closest('.b');if(!s)return;if(SHR.stu)return s.querySelectorAll('button').forEach(x=>press(x,x==b&&b.getAttribute('aria-pressed')!='true'));if(s.classList.contains('cov')||b.textContent==s.dataset.a){const o=document.createElement('span');o.className='ans';o.textContent=s.dataset.a;s.replaceWith(o)}else b.classList.add('no')});
 addEventListener('keydown',e=>{if(e.key=='Escape')$('#memo').hidden=true});
