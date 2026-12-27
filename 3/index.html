@@ -601,7 +601,7 @@ const FACE={남:0,동:90,북:180,서:270},NAMES=['남','동','북','서'],faceNo
 const hours=k=>{let n=0;for(let t=6.55;t<18.5;t+=.1){const d=seen((t-NOON)*15*D,36);if(front(d,FACE[k])>-1e-6)n++}return Math.round(n/10)};
 let tried={};
 let box={w:0,h:0,head:0};const measure=()=>{const e=$('#stage'),H=$('#app header');box={w:e.clientWidth,h:e.clientHeight,head:getComputedStyle(H).position=='absolute'?H.offsetHeight:6}};
-function layout(){const{w,h}=box;if(st.step==13)return LAB[13].lay();if([1,5,6,7,10,11,14,15].includes(st.step)||(st.step==8&&(!cm.p||cm.p>3)))return{A:[0,0,w,h],w,h};
+function layout(){const{w,h}=box;if(st.step==13)return LAB[13].lay();if([1,5,6,7,10,11,14,15,16].includes(st.step)||(st.step==8&&(!cm.p||cm.p>3)))return{A:[0,0,w,h],w,h};
   if(st.step==9&&st.os>.5&&st.sp<1){if(st.sp<.002)return{A:[0,0,w,h],w,h};const q=w/h>1.02?w-Math.round(w/2):h-Math.round(h/2),e=Math.round(q*st.sp);return w/h>1.02?{A:[0,0,w-e,h],B:[w-e,0,q,h],w,h}:{A:[0,0,w,h-e],B:[0,h-e,w,q],w,h}}
   return w/h>1.02?{A:[0,0,Math.round(w/2),h],B:[Math.round(w/2),0,w-Math.round(w/2),h],w,h}:{A:[0,0,w,Math.round(h/2)],B:[0,Math.round(h/2),w,h-Math.round(h/2)],w,h}}
 const port=(L,[x,y,w,h])=>{renderer.setViewport(x,L.h-y-h,w,h);renderer.setScissor(x,L.h-y-h,w,h);renderer.setScissorTest(true)};
@@ -913,7 +913,7 @@ LAB[12]={enter(){st.ry=0;ro={seen:0}},
   tick(dt){st.ry+=dt*26;if(st.ry>=360){st.ry=360;st.play=false}},
   say(){const l=whereIs(rel(-1)),s=whereIs(rel(1)),nm={동:`${E}(왼손 쪽)`,남:`${So}(얼굴 앞)`,서:`${Wt}(오른손 쪽)`,'등 뒤':'<b>등 뒤</b>'},iG2=k=>k=='등 뒤'?'':'';
     if(st.ry<3)return`내가 지구예요. <b>왼손은 ${E}, 오른손은 ${Wt}</b>! 지구가 <b>자전</b>하듯이 서쪽에서 동쪽으로(왼손 쪽으로) 천천히 돌면 전등은 어디로 움직여 보일까요?`;
-    if(st.ry>357)return`한 바퀴를 돌았어요. 지구가 ${Wt}→${E}으로 <b>자전</b>하면, 태양과 별은 <b>정반대</b>인 ${E}→${Wt}으로 움직여 보여요!`;
+    if(st.ry>357)return`한 바퀴를 돌았어요. <b>나(지구)</b>는 ${Wt}→${E}, <b>태양과 별</b>은 ${E}→${Wt}! 청개구리처럼 <b>반대</b>로 움직여 보여요.`;
     return`전등은 ${nm[l]}에, 별은 ${nm[s]}에 있어요. ${l=='등 뒤'?'전등이 안 보이니 지금은 <b>밤</b>이에요.':'전등과 별은 제자리인데, <b>내가 돌아서</b> 움직여 보여요.'}`},
   pose:()=>st.ry>357?'joy':'guide',next:()=>st.ry>357&&['다른 나라에 서면 어떨까요?',()=>setStep(3)],
   tags:['밖에서 보면','지구 역할을 맡은 내 눈으로 보면','나만 돌아요. 노란 쪽이 내가 보는 쪽!','왼손 쪽이 동, 오른손 쪽이 서'],
@@ -1211,6 +1211,24 @@ LAB[15]={enter(){Object.assign(st,{hp:0,hs:0,hy:180,hl:36,hw:0})},
   pose:()=>[2,3].includes(st.hp)?'joy':!st.hp||st.hp==1?'read':'point',
   pick:()=>anim?0:!st.hp?[['북반구',()=>LAB[15].half('북')],['남반구',()=>LAB[15].half('남')]]:st.hp==1&&[['북쪽 보기',()=>LAB[15].face('북')],['남쪽 보기',()=>LAB[15].face('남')]],
   next:()=>({2:['남반구에 서면 어떨까요?',()=>LAB[15].south()],3:['태양의 위치를 기록해 볼까요?',()=>setStep(6)]})[st.hp],ui(){}};
+/* ========== 내가 돌면: 고개를 왼쪽으로 돌리면 가만히 있는 나무는 어느 쪽으로 가 보일까 ==========
+   게임 화면처럼 내 눈으로 본 들판. st.tp 단계(0 예상, 1 도는 중, 2 확인), st.ty 고개를 왼쪽으로 돌린 각도, st.tg 내 예상 */
+const TREE={az:-28.6,to:58};   // 좁은 화면에서는 나무가 화면 밖으로 나가지 않을 만큼만 돈다
+const turnTo=()=>Math.min(TREE.to,frame(layout().A,{full:true}).span*.3-TREE.az);
+LAB[16]={enter(){Object.assign(st,{tp:0,ty:0,tg:''})},
+  draw(L){const F=field(L,L.A,seen(-32*D,36),{full:true,view:st.ty,hero:false,sun:{x:-9999,y:-9999,al:999}});place(L);const{w,h,yh}=F,X=a=>w*(.5+(a+st.ty)/F.span),z=clamp(Math.min(w*.024,h*.04),15,25),y0=h-yh,x=X(TREE.az),x0=w*(.5+TREE.az/F.span),ty=y0-F.scale*PH*.42,chip=(cx,cy,t,bg,fg)=>{const W=z*(t.length*.92+1.4),b=clamp(cx-W/2,6,w-W-6);return`<rect x="${P(b)}" y="${P(cy-z)}" width="${P(W)}" height="${P(z*2)}" rx="${P(z)}" fill="${bg}"/><text x="${P(b+W/2)}" y="${P(cy+z*.37)}" text-anchor="middle" font-size="${P(z*1.05)}" font-weight="800" fill="${fg}">${t}</text>`};
+    let g='';const cy=Math.max(box.head+z*2.2,ty-z*1.2);
+    if(x-x0>z*3){const y=cy;g+=line([[x0,y],[x-z*3.2,y]],'#fff',z*.34,`stroke-dasharray="1 ${P(z*.8)}"`)+tip([x0,y],[x-z*2.1,y],'#fff',z*1.1)}
+    g+=chip(x,cy,'이 나무','#ffd84f','#26262a');
+    if(st.tp){const k=st.ty/turnTo(),by=h-z*2.4,cx=w/2,r=Math.min(w*.2,z*9),v=[];for(let i=0;i<=20;i++){const t=i/20*k;v.push([cx-r*t-z*2.6,by-Math.sin(t*Math.PI*.5)*z*-.0])}if(k>.12)g+=line(v,'#7df0c4',z*.42)+tip(v[0],[v[20][0]-z*.9,v[20][1]],'#7df0c4',z*1.2);g+=chip(cx,by,'내 고개','#0c1613','#fff');if(st.tp==2&&w>560)g+=chip(w-z*7,by,'화면을 밀어 보세요','#ffffffe6','#26262a')}
+    setSvg(g)},
+  turn(k){st.tg=k;st.tp=1;touch();tween({ty:turnTo()},3,()=>{st.tp=2;touch()})},
+  drag(dx){if(st.tp!=2)return;st.ty=clamp(st.ty+dx*.12,0,turnTo())},
+  say(){const p=st.tp;if(!p)return'게임할 때처럼 <b>내 눈으로 본 모습</b>이에요. 고개를 <b>왼쪽</b>으로 돌리면 저 나무는 화면에서 어느 쪽으로 움직일까요?';
+    if(p==1)return'고개를 <b>왼쪽</b>으로 돌려요. 나무를 잘 보세요!';
+    return`${st.tg=='오른쪽'?'<b>맞았어요!</b> ':''}나무는 가만히 있어요! <b>내가 왼쪽</b>으로 도니까, 나무는 <b>반대쪽</b>으로 가는 것처럼 보여요.`},
+  pose:()=>st.tp==2?'joy':st.tp?'point':'read',pick:()=>!anim&&!st.tp&&[['왼쪽',()=>LAB[16].turn('왼쪽')],['오른쪽',()=>LAB[16].turn('오른쪽')]],
+  next:()=>st.tp==2&&['지구가 돌면 해는 어떻게 보일까요?',()=>setStep(2)],ui(){}};
 
 /* ==================== 단원 마무리 게임: 지구 운전사 ====================
    지구를 자전(시각)·공전(날짜)시키면 마을 하늘이 실제 별 자료로 바뀐다. 부탁은 모두 그 하늘을 보고 판정한다
@@ -1369,7 +1387,7 @@ $$('[data-spin]').forEach(b=>b.onclick=()=>{const y=st.gy+b.dataset.spin*40;stop
 $('#hint').onclick=()=>{st.spot='';clearTimeout(back);st.miss=Math.min(3,st.miss+1);if(st.miss==3){stop();const y=near360(st.gy,-90-128);return tween({gy:Math.abs(y-st.gy)>70?st.gy+Math.sign(y-st.gy)*(Math.abs(y-st.gy)-55):st.gy},1.2)}touch()};
 const tiltTo=v=>{if(st.gz<1)return;stop();go('g',v,2.6)};$('#stand').onclick=()=>tiltTo(st.g>.5?0:1);$$('[data-g]').forEach(b=>b.onclick=()=>tiltTo(+b.dataset.g));
 $('#tilt').oninput=e=>{if(st.gz<1)return;stop();st.g=+e.target.value;touch()};
-$$('#ask button').forEach(b=>b.onclick=()=>{if(b.dataset.q=='next')return setStep(2);st.gq=b.dataset.q=='globe'?2:3;touch()});
+$$('#ask button').forEach(b=>b.onclick=()=>{if(b.dataset.q=='next')return setStep(16);st.gq=b.dataset.q=='globe'?2:3;touch()});
 $('#top').onclick=()=>{st.top=!st.top;touch()};
 const Q=[[7.5,'동'],[8.5,'동'],[9,'동'],[12.5,'남'],[12,'남'],[13,'남'],[16.5,'서'],[17.5,'서'],[16,'서'],[21,'밤'],[0.5,'밤'],[3.5,'밤']];let q=Q[0];
 function ask(){let n;do n=Q[Math.floor(Math.random()*Q.length)];while(n===q||n[1]===q[1]);q=n;clear();st.t=n[0];st.quiz=true;st.open=false;touch()}
@@ -1452,7 +1470,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape')$('#memo').hidden=true});
 
 /* ==================== 표지·목차·차시 이동 ==================== */
 const LS6=[{t:'하루 동안 태양과 별의 위치는 어떻게 달라질까?',h:'태양과 별의 위치',e:'태양과 별',p:'과학 88~91쪽',d:'태양 붙임딱지 붙이기, 별의 위치 직접 표시하기',s:[[14,'지도와 방향'],[0,'어디를 볼까?'],[15,'지구에서 보면'],[6,'태양 관찰'],[7,'별 관찰']]},
- {t:'지구의 자전을 알아볼까?',h:'지구의 자전',e:'자전',p:'과학 92~93쪽',d:'땅에서 우주로, 지구본에 나 붙이기, 역할놀이',s:[[1,'<i>땅에서 </i>우주로'],[5,'지구본<i> 실험</i>'],[2,'지구 돌리기'],[12,'역할놀이'],[3,'다른 나라<i>에서는</i>?'],[4,'거꾸로<i> 돌면</i>?']]},
+ {t:'지구의 자전을 알아볼까?',h:'지구의 자전',e:'자전',p:'과학 92~93쪽',d:'땅에서 우주로, 지구본에 나 붙이기, 역할놀이',s:[[1,'<i>땅에서 </i>우주로'],[5,'지구본<i> 실험</i>'],[16,'내가 돌면?'],[2,'지구 돌리기'],[12,'역할놀이'],[3,'다른 나라<i>에서는</i>?'],[4,'거꾸로<i> 돌면</i>?']]},
  {t:'낮과 밤이 생기는 까닭은 무엇일까?',h:'낮과 밤',e:'낮과 밤',p:'과학 94~95쪽',d:'지구본에 카메라를 붙이고 화면으로 확인하기',s:[[8,'카메라 실험']]},
  {t:'지구의 공전을 알아볼까?',h:'지구의 공전',e:'공전',p:'과학 96~97쪽',d:'교실을 한 바퀴 돌다가 우주로 바꾸기',s:[[9,'공전 실험']]},
  {t:'계절에 따라 달라지는 별자리가 궁금해!',h:'계절별 별자리',e:'별자리',p:'과학 98~99쪽',d:'진짜 밤하늘에서 사계절 별자리 12개 찾기',s:[[10,'별자리 찾기']]},
@@ -1470,7 +1488,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-l6]');if(b
 /* 이전 화면: 화면이 멈춰 있을 때마다 모습을 적어 두었다가, 잘못 눌렀을 때 바로 앞 모습으로 되돌린다 */
 let past=[],nowS=null;const bookNow=()=>$('#book').hidden?'':$('#cv').hidden?'toc':'cv';
 const copy=()=>({page:bookNow(),lesson,st:{...st},note,good,tried:{...tried},q,obDate:[...obDate],ob:{...ob,sets:ob.sets.map(x=>({...x,pts:[...x.pts]})),ci:ob.sets.indexOf(ob.cur)},cm:{...cm,shot:{...cm.shot}},ss:{...ss,found:{...ss.found}},sn:{...sn,p:[...sn.p]},ov:{...ov,seen:{...ov.seen}},ox:{...ox},oxA});
-const mark=()=>{if(!$('#book').hidden)return bookNow();const n=st.step,r=v=>Math.round(v*50);return[lesson,n,n==0?st.f+Object.keys(tried).join():n==15?[st.hp,st.hw]:n==14?[st.np,st.ny,st.gs]:n==1?[r(st.u),st.v>.5]:n==2?[st.quiz,st.open,st.top]:n==3?st.lat:n==4?st.rev:n==5?[st.gp,st.gq,r(st.g)]:n==6?[sn.i,sn.p.length]:n==7?[obDate,ob.sets.map(x=>x.n+x.pts.length),ob.h,!!ob.cur]:n==8?[cm.p,cm.q,cm.dn,cm.f,cm.real,Object.keys(cm.shot)]:n==9?[st.os,spotNow(),ov.ask,ov.two,ov.qz,ov.top,ov.tm]:n==10?[ss.i,ss.nq||0,Object.keys(ss.found),ss.ask,ss.free]:n==11?[JSON.stringify(ox),oxA]:''].join('|')};
+const mark=()=>{if(!$('#book').hidden)return bookNow();const n=st.step,r=v=>Math.round(v*50);return[lesson,n,n==0?st.f+Object.keys(tried).join():n==15?[st.hp,st.hw]:n==14?[st.np,st.ny,st.gs]:n==16?st.tp:n==1?[r(st.u),st.v>.5]:n==2?[st.quiz,st.open,st.top]:n==3?st.lat:n==4?st.rev:n==5?[st.gp,st.gq,r(st.g)]:n==6?[sn.i,sn.p.length]:n==7?[obDate,ob.sets.map(x=>x.n+x.pts.length),ob.h,!!ob.cur]:n==8?[cm.p,cm.q,cm.dn,cm.f,cm.real,Object.keys(cm.shot)]:n==9?[st.os,spotNow(),ov.ask,ov.two,ov.qz,ov.top,ov.tm]:n==10?[ss.i,ss.nq||0,Object.keys(ss.found),ss.ask,ss.free]:n==11?[JSON.stringify(ox),oxA]:''].join('|')};
 let busy=false;function remember(){if(busy||anim||st.play||want!=null||held||hold||pull||roll||ss.moving)return;const k=mark();if(nowS&&nowS.k!=k){past.push(nowS);if(past.length>60)past.shift()}nowS={k,s:copy()};backs()}
 const backs=()=>$$('.back').forEach(b=>b.disabled=!past.length);
 function goBack(){const p=nowS&&(anim||st.play||want!=null)&&$('#book').hidden?nowS:past.pop();if(!p)return;busy=true;stop();clearTimeout(back);hold=null;$('#memo').hidden=true;const c=p.s;if(c.page)page(c.page);else{if(lesson!=c.lesson||!$('#book').hidden)openLesson(c.lesson,c.st.step);else if(st.step!=c.st.step)setStep(c.st.step)}
